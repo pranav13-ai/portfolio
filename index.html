@@ -72,18 +72,19 @@ body.classic #officeView{display:none}
 .office-nav{
   position:absolute;left:50%;transform:translateX(-50%);z-index:30;
   bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:center;
+  display:flex;gap:0;align-items:center;flex-wrap:nowrap;justify-content:center;
   background:rgba(10,17,34,.92);border:1px solid var(--line2);border-radius:999px;
-  padding:6px 10px;box-shadow:0 18px 44px rgba(0,0,0,.55);backdrop-filter:blur(10px);max-width:96vw;
+  padding:6px 8px;box-shadow:0 18px 44px rgba(0,0,0,.55);backdrop-filter:blur(10px);max-width:calc(100vw - 16px);
 }
 .office-nav button{
   background:transparent;border:0;color:var(--muted);cursor:pointer;border-radius:999px;
-  padding:9px 13px;font-size:13.5px;font-weight:600;display:inline-flex;gap:7px;align-items:center;white-space:nowrap;
+  padding:9px 10px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;
 }
 .office-nav button .n{font-family:var(--mono);font-size:11px;color:var(--accent)}
 .office-nav button:hover{color:var(--text)}
 .office-nav button[aria-current="true"]{background:var(--panel2);color:#fff}
-.office-nav .tour-btn{color:var(--accent);border-left:1px solid var(--line2);border-radius:0 999px 999px 0;padding-left:16px;font-weight:700}
+.office-nav .tour-btn{color:var(--accent);border-left:1px solid var(--line2);border-radius:0 999px 999px 0;padding-left:13px;font-weight:700}
+@media(max-width:980px) and (min-width:761px){.office-nav button{padding:8px 7px;font-size:12px;gap:4px}.office-nav .tour-btn{padding-left:10px}}
 
 /* side panel */
 .panel{
@@ -156,7 +157,7 @@ body.classic #officeView{display:none}
   .office-brand span{font-size:11.5px;line-height:1.35;display:block}
   .panel{top:auto;left:10px;right:10px;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:auto;max-height:52dvh}
   .office-hint{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:10.5px;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-  .office-nav{border-radius:22px;padding:5px 6px;width:calc(100vw - 16px)}
+  .office-nav{border-radius:22px;padding:5px 6px;width:calc(100vw - 16px);flex-wrap:wrap}
   .office-nav button{padding:7px 7px;font-size:11.5px;gap:3px}
   .scene-wrap{padding-bottom:150px}
   .panel{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -206,93 +207,94 @@ body.classic #officeView{display:none}
         <polygon points="170,224 1030,224 1036,250 164,250" fill="url(#corridor)" opacity=".45"/>
         <polygon points="140,440 1060,440 1064,466 136,466" fill="url(#corridor)" opacity=".45"/>
 
-        <!-- ===== 03 EXPERIENCE (back-left, compact) ===== -->
-        <g class="room" data-room="experience" tabindex="0" role="button" aria-label="Open Experience cabin">
+        <!-- ===== 05 LIFE (back-left lounge) ===== -->
+        <g class="room" data-room="life" tabindex="0" role="button" aria-label="Open Life cabin">
           <polygon class="room-outline" points="246,40 548,40 544,216 204,216" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
-          <polygon points="292,140 462,140 458,202 286,202" fill="#b7a6d9" opacity=".75"/>
-          <g><rect x="322" y="86" width="96" height="13" rx="3" fill="#e8dcc8"/><rect x="330" y="99" width="8" height="30" fill="#8a7a5f"/><rect x="402" y="99" width="8" height="30" fill="#8a7a5f"/>
-          <rect x="346" y="54" width="48" height="32" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="351" y="59" width="38" height="4" fill="#2dd4bf"/><rect x="351" y="67" width="27" height="4" fill="#38bdf8"/><rect x="351" y="75" width="33" height="4" fill="#f5a623"/>
-          <rect x="356" y="106" width="28" height="32" rx="6" fill="#5b6f96"/></g>
-          <g><rect x="252" y="52" width="56" height="66" rx="3" fill="#3a2f22" stroke="#8a7a5f" stroke-width="2.5"/>
-          <rect x="258" y="58" width="20" height="16" fill="#f3e9d2"/><rect x="282" y="58" width="20" height="16" fill="#f5d9a0"/>
-          <rect x="258" y="80" width="20" height="16" fill="#c9ecd9"/><rect x="282" y="80" width="20" height="16" fill="#f3e9d2"/>
-          <rect x="270" y="100" width="20" height="13" fill="#bcd7f5"/></g>
+          <polygon points="292,140 462,140 458,202 286,202" fill="#9fd9c9" opacity=".8"/>
+          <g><rect x="286" y="52" width="124" height="50" rx="4" fill="#101a30" stroke="#3b4f80"/><polygon points="290,98 330,70 360,86 406,60 406,98" fill="#2f9e7e"/><circle cx="390" cy="64" r="6" fill="#f5d9a0"/></g>
+          <g><polygon points="452,58 486,50 492,92 458,100" fill="#f3e9d2" stroke="#8a7a5f" stroke-width="3"/><circle cx="473" cy="68" r="8" fill="#e8834b"/><path d="M462 94L473 78L484 88" stroke="#5b7a4e" stroke-width="4" fill="none"/></g>
+          <g><rect x="252" y="158" width="128" height="34" rx="11" fill="#c99b78"/><rect x="252" y="142" width="128" height="24" rx="10" fill="#d9ae8c"/><rect x="242" y="150" width="20" height="42" rx="9" fill="#bd8d68"/><rect x="370" y="150" width="20" height="42" rx="9" fill="#bd8d68"/>
+          <rect x="408" y="154" width="34" height="36" rx="7" fill="#e8b34b"/></g>
           <polygon class="glass" points="204,216 544,216 544,178 208,178" fill="rgba(125,211,252,.10)"/>
           <path d="M204 216L544 216M208 178L544 178M290 178L288 216M375 178L374 216M460 178L460 216" stroke="#8fa5cc" stroke-width="3" fill="none"/>
         </g>
 
-        <!-- ===== 04 CERTIFICATIONS (back-right, badge wall) ===== -->
-        <g class="room" data-room="certifications" tabindex="0" role="button" aria-label="Open Certifications cabin">
+        <!-- ===== 06 CONTACT (back-right meeting room) ===== -->
+        <g class="room" data-room="contact" tabindex="0" role="button" aria-label="Open Contact cabin">
           <polygon class="room-outline" points="652,40 954,40 996,216 656,216" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
-          <polygon points="728,142 898,142 904,202 724,202" fill="#e8c98a" opacity=".8"/>
-          <g><rect x="688" y="50" width="196" height="74" rx="5" fill="#1a2440" stroke="#f5a623" stroke-width="2.5"/>
-          <g font-size="17" text-anchor="middle">
-            <circle cx="722" cy="76" r="15" fill="rgba(245,166,35,.2)" stroke="#f5a623" stroke-width="2"/><text x="722" y="82">☁️</text>
-            <circle cx="772" cy="76" r="15" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="2"/><text x="772" y="82">🔷</text>
-            <circle cx="822" cy="76" r="15" fill="rgba(245,166,35,.2)" stroke="#f5a623" stroke-width="2"/><text x="822" y="82">📈</text>
-            <circle cx="747" cy="106" r="13" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="2"/><text x="747" y="112" font-size="14">🔷</text>
-            <circle cx="797" cy="106" r="13" fill="rgba(167,139,250,.2)" stroke="#a78bfa" stroke-width="2"/><text x="797" y="112" font-size="14">🤖</text>
-            <circle cx="847" cy="106" r="13" fill="rgba(45,212,191,.18)" stroke="#2dd4bf" stroke-width="2"/><text x="847" y="112" font-size="14">🌐</text>
-          </g></g>
-          <g><path d="M922 128h34l-5 26a12 12 0 0 1-24 0z" fill="#f5c542" stroke="#b8860b" stroke-width="2"/>
-          <path d="M922 134c-12-2-14 12-4 16M956 134c12-2 14 12 4 16" fill="none" stroke="#b8860b" stroke-width="3.5"/>
-          <rect x="934" y="166" width="10" height="12" fill="#b8860b"/><rect x="924" y="178" width="30" height="7" rx="2" fill="#8a6a1f"/>
-          <text x="939" y="148" text-anchor="middle" font-size="15">★</text></g>
-          <g><rect x="726" y="150" width="104" height="13" rx="3" fill="#e8dcc8"/><rect x="734" y="163" width="8" height="28" fill="#8a7a5f"/><rect x="814" y="163" width="8" height="28" fill="#8a7a5f"/>
-          <rect x="762" y="156" width="32" height="30" rx="6" fill="#a87f2d"/></g>
+          <polygon points="728,142 898,142 904,202 724,202" fill="#e8b7c3" opacity=".75"/>
+          <g><rect x="720" y="50" width="170" height="54" rx="5" fill="#101a30" stroke="#3b4f80"/>
+          <rect x="732" y="60" width="80" height="6" fill="#2dd4bf"/><rect x="732" y="72" width="60" height="6" fill="#f5a623"/><rect x="732" y="84" width="70" height="6" fill="#38bdf8"/>
+          <circle cx="862" cy="77" r="13" fill="none" stroke="#a78bfa" stroke-width="4"/></g>
+          <ellipse cx="810" cy="172" rx="92" ry="22" fill="#e9e2d2" stroke="#8a7a5f" stroke-width="2.5"/>
+          <g fill="#5b6f96"><rect x="706" y="156" width="24" height="28" rx="7"/><rect x="892" y="156" width="24" height="28" rx="7"/><rect x="772" y="188" width="24" height="22" rx="7"/><rect x="824" y="188" width="24" height="22" rx="7"/></g>
           <polygon class="glass" points="656,216 996,216 992,178 656,178" fill="rgba(125,211,252,.10)"/>
           <path d="M656 216L996 216M656 178L992 178M740 178L741 216M825 178L827 216M910 178L914 216" stroke="#8fa5cc" stroke-width="3" fill="none"/>
         </g>
 
-        <!-- ===== 01 ABOUT (mid-left, largest, subdivided) ===== -->
-        <g class="room" data-room="about" tabindex="0" role="button" aria-label="Open About cabin">
+        <!-- ===== 03 EXPERIENCE (mid-left) ===== -->
+        <g class="room" data-room="experience" tabindex="0" role="button" aria-label="Open Experience cabin">
           <polygon class="room-outline" points="182,258 544,258 540,432 142,432" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
-          <polygon points="252,342 452,342 448,414 242,414" fill="#b7a6d9" opacity=".8"/>
-          <path d="M452 258L450 432" stroke="rgba(143,165,204,.55)" stroke-width="3" stroke-dasharray="7 6"/>
-          <g><rect x="288" y="306" width="112" height="14" rx="3" fill="#e8dcc8"/><rect x="297" y="320" width="8" height="34" fill="#8a7a5f"/><rect x="384" y="320" width="8" height="34" fill="#8a7a5f"/>
-          <rect x="318" y="270" width="54" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="324" y="276" width="42" height="4" fill="#2dd4bf"/><rect x="324" y="284" width="31" height="4" fill="#a78bfa"/><rect x="324" y="292" width="37" height="4" fill="#38bdf8"/>
-          <rect x="330" y="328" width="30" height="34" rx="6" fill="#7a6aa8"/></g>
-          <g><rect x="192" y="292" width="26" height="104" rx="3" fill="#4a3a28"/><path d="M196 318H214M196 344H214M196 370H214" stroke="#c9a86a" stroke-width="4"/>
-          <rect x="198" y="300" width="5" height="14" fill="#fb7185"/><rect x="205" y="300" width="5" height="14" fill="#38bdf8"/><rect x="198" y="352" width="5" height="14" fill="#2dd4bf"/><rect x="205" y="352" width="5" height="14" fill="#f5a623"/></g>
-          <g><circle cx="496" cy="318" r="24" fill="#16264d" stroke="#f5a623" stroke-width="2.5"/><text x="496" y="326" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="17" fill="#f5a623">PP</text></g>
+          <polygon points="252,342 452,342 448,414 242,414" fill="#b7a6d9" opacity=".75"/>
+          <g><rect x="196" y="282" width="64" height="84" rx="3" fill="#3a2f22" stroke="#8a7a5f" stroke-width="2.5"/>
+          <rect x="204" y="290" width="22" height="18" fill="#f3e9d2"/><rect x="232" y="290" width="22" height="18" fill="#f5d9a0"/>
+          <rect x="204" y="314" width="22" height="18" fill="#c9ecd9"/><rect x="232" y="314" width="22" height="18" fill="#f3e9d2"/>
+          <rect x="218" y="338" width="22" height="15" fill="#bcd7f5"/></g>
+          <g><rect x="322" y="336" width="112" height="14" rx="3" fill="#e8dcc8"/><rect x="331" y="350" width="8" height="34" fill="#8a7a5f"/><rect x="418" y="350" width="8" height="34" fill="#8a7a5f"/>
+          <rect x="352" y="298" width="54" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="358" y="304" width="42" height="4" fill="#2dd4bf"/><rect x="358" y="312" width="31" height="4" fill="#38bdf8"/><rect x="358" y="320" width="37" height="4" fill="#f5a623"/>
+          <rect x="364" y="358" width="30" height="34" rx="6" fill="#5b6f96"/></g>
+          <g><path d="M494 292V384" stroke="rgba(143,165,204,.6)" stroke-width="3"/><circle cx="494" cy="300" r="7" fill="#f5a623"/><circle cx="494" cy="332" r="7" fill="#38bdf8"/><circle cx="494" cy="364" r="7" fill="#a78bfa"/></g>
           <polygon class="glass" points="142,432 540,432 540,390 146,390" fill="rgba(125,211,252,.10)"/>
           <path d="M142 432L540 432M146 390L540 390M245 390L242 432M345 390L344 432M445 390L445 432" stroke="#8fa5cc" stroke-width="3" fill="none"/>
         </g>
 
-        <!-- ===== 02 PROJECTS (mid-right, staggered higher) ===== -->
-        <g class="room" data-room="projects" tabindex="0" role="button" aria-label="Open Projects cabin">
+        <!-- ===== 04 CERTIFICATIONS (mid-right, badge wall) ===== -->
+        <g class="room" data-room="certifications" tabindex="0" role="button" aria-label="Open Certifications cabin">
           <polygon class="room-outline" points="656,246 1018,246 1058,420 660,420" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
-          <polygon points="742,336 932,336 942,402 740,402" fill="#9fc3d9" opacity=".85"/>
-          <g><rect x="762" y="300" width="128" height="14" rx="3" fill="#e8dcc8"/><rect x="772" y="314" width="8" height="34" fill="#8a7a5f"/><rect x="874" y="314" width="8" height="34" fill="#8a7a5f"/>
-          <rect x="774" y="264" width="52" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="780" y="270" width="40" height="4" fill="#4ade80"/><rect x="780" y="278" width="29" height="4" fill="#38bdf8"/><rect x="780" y="286" width="35" height="4" fill="#f5a623"/>
-          <rect x="832" y="264" width="52" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="838" y="270" width="40" height="4" fill="#fb7185"/><rect x="838" y="278" width="32" height="4" fill="#2dd4bf"/><rect x="838" y="286" width="27" height="4" fill="#a78bfa"/>
-          <rect x="812" y="322" width="30" height="34" rx="6" fill="#4e7a6a"/></g>
-          <g><rect x="908" y="258" width="100" height="62" rx="4" fill="#eef2f8"/><rect x="918" y="269" width="32" height="15" rx="3" fill="#bcd7f5"/><rect x="960" y="269" width="32" height="15" rx="3" fill="#f5d9a0"/><rect x="918" y="294" width="32" height="13" rx="3" fill="#c9ecd9"/><path d="M950 276H960M976 284V294" stroke="#7c8db3" stroke-width="2.5"/></g>
+          <polygon points="742,336 932,336 942,402 740,402" fill="#e8c98a" opacity=".8"/>
+          <g><rect x="712" y="262" width="228" height="84" rx="5" fill="#1a2440" stroke="#f5a623" stroke-width="2.5"/>
+          <g font-size="17" text-anchor="middle">
+            <circle cx="762" cy="288" r="17" fill="rgba(245,166,35,.2)" stroke="#f5a623" stroke-width="2"/><text x="762" y="294">☁️</text>
+            <circle cx="827" cy="288" r="17" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="2"/><text x="827" y="294">🔷</text>
+            <circle cx="892" cy="288" r="17" fill="rgba(245,166,35,.2)" stroke="#f5a623" stroke-width="2"/><text x="892" y="294">📈</text>
+            <circle cx="762" cy="322" r="15" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="2"/><text x="762" y="328" font-size="14">🔷</text>
+            <circle cx="827" cy="322" r="15" fill="rgba(167,139,250,.2)" stroke="#a78bfa" stroke-width="2"/><text x="827" y="328" font-size="14">🤖</text>
+            <circle cx="892" cy="322" r="15" fill="rgba(45,212,191,.18)" stroke="#2dd4bf" stroke-width="2"/><text x="892" y="328" font-size="14">🌐</text>
+          </g></g>
+          <g><path d="M962 292h36l-5 28a13 13 0 0 1-26 0z" fill="#f5c542" stroke="#b8860b" stroke-width="2"/>
+          <path d="M962 298c-13-2-15 13-4 17M998 298c13-2 15 13 4 17" fill="none" stroke="#b8860b" stroke-width="3.5"/>
+          <rect x="975" y="332" width="10" height="12" fill="#b8860b"/><rect x="964" y="344" width="32" height="7" rx="2" fill="#8a6a1f"/>
+          <text x="980" y="313" text-anchor="middle" font-size="15">★</text></g>
+          <g><rect x="752" y="364" width="116" height="13" rx="3" fill="#e8dcc8"/><rect x="760" y="377" width="8" height="28" fill="#8a7a5f"/><rect x="852" y="377" width="8" height="28" fill="#8a7a5f"/>
+          <rect x="794" y="378" width="32" height="30" rx="6" fill="#a87f2d"/></g>
           <polygon class="glass" points="660,420 1058,420 1052,378 660,378" fill="rgba(125,211,252,.10)"/>
           <path d="M660 420L1058 420M660 378L1052 378M760 378L761 420M860 378L862 420M960 378L964 420" stroke="#8fa5cc" stroke-width="3" fill="none"/>
         </g>
 
-        <!-- ===== 05 LIFE (front-left lounge) ===== -->
-        <g class="room" data-room="life" tabindex="0" role="button" aria-label="Open Life cabin">
+        <!-- ===== 01 ABOUT (front-left, nearest Lobby, subdivided) ===== -->
+        <g class="room" data-room="about" tabindex="0" role="button" aria-label="Open About cabin">
           <polygon class="room-outline" points="152,474 542,474 538,624 112,624" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
-          <polygon points="226,548 430,548 426,608 216,608" fill="#9fd9c9" opacity=".8"/>
-          <g><rect x="252" y="492" width="128" height="52" rx="4" fill="#101a30" stroke="#3b4f80"/><polygon points="256,540 300,508 332,524 376,498 376,540" fill="#2f9e7e"/><circle cx="358" cy="506" r="7" fill="#f5d9a0"/>
-          <rect x="298" y="552" width="36" height="38" rx="7" fill="#e8b34b"/></g>
-          <g><rect x="160" y="556" width="120" height="42" rx="12" fill="#c99b78"/><rect x="160" y="542" width="120" height="26" rx="11" fill="#d9ae8c"/><rect x="150" y="550" width="22" height="48" rx="10" fill="#bd8d68"/><rect x="268" y="550" width="22" height="48" rx="10" fill="#bd8d68"/></g>
-          <g><polygon points="452,512 490,500 496,546 458,558" fill="#f3e9d2" stroke="#8a7a5f" stroke-width="3"/><circle cx="475" cy="520" r="9" fill="#e8834b"/><path d="M460 552L475 532L488 544" stroke="#5b7a4e" stroke-width="4" fill="none"/></g>
+          <polygon points="226,548 430,548 426,608 216,608" fill="#b7a6d9" opacity=".8"/>
+          <path d="M452 474L450 624" stroke="rgba(143,165,204,.55)" stroke-width="3" stroke-dasharray="7 6"/>
+          <g><rect x="282" y="536" width="118" height="14" rx="3" fill="#e8dcc8"/><rect x="291" y="550" width="8" height="32" fill="#8a7a5f"/><rect x="383" y="550" width="8" height="32" fill="#8a7a5f"/>
+          <rect x="314" y="498" width="56" height="38" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="320" y="505" width="44" height="4" fill="#2dd4bf"/><rect x="320" y="513" width="33" height="4" fill="#a78bfa"/><rect x="320" y="521" width="39" height="4" fill="#38bdf8"/>
+          <rect x="328" y="556" width="30" height="34" rx="6" fill="#7a6aa8"/></g>
+          <g><rect x="182" y="500" width="28" height="104" rx="3" fill="#4a3a28"/><path d="M186 526H206M186 552H206M186 578H206" stroke="#c9a86a" stroke-width="4"/>
+          <rect x="189" y="508" width="5" height="14" fill="#fb7185"/><rect x="197" y="508" width="5" height="14" fill="#38bdf8"/><rect x="189" y="560" width="5" height="14" fill="#2dd4bf"/><rect x="197" y="560" width="5" height="14" fill="#f5a623"/></g>
+          <g><circle cx="496" cy="532" r="24" fill="#16264d" stroke="#f5a623" stroke-width="2.5"/><text x="496" y="540" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="17" fill="#f5a623">PP</text></g>
           <polygon class="glass" points="112,624 538,624 538,586 118,586" fill="rgba(125,211,252,.10)"/>
           <path d="M112 624L538 624M118 586L538 586M222 586L220 624M328 586L327 624M434 586L434 624" stroke="#8fa5cc" stroke-width="3" fill="none"/>
         </g>
 
-        <!-- ===== 06 CONTACT (front-right meeting room) ===== -->
-        <g class="room" data-room="contact" tabindex="0" role="button" aria-label="Open Contact cabin">
+        <!-- ===== 02 PROJECTS (front-right, nearest Lobby) ===== -->
+        <g class="room" data-room="projects" tabindex="0" role="button" aria-label="Open Projects cabin">
           <polygon class="room-outline" points="658,474 1048,474 1088,624 662,624" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
-          <polygon points="740,540 960,540 968,608 738,608" fill="#e8b7c3" opacity=".75"/>
-          <g><rect x="776" y="486" width="150" height="54" rx="5" fill="#101a30" stroke="#3b4f80"/>
-          <rect x="788" y="496" width="86" height="6" fill="#2dd4bf"/><rect x="788" y="508" width="64" height="6" fill="#f5a623"/><rect x="788" y="520" width="74" height="6" fill="#38bdf8"/>
-          <circle cx="902" cy="513" r="14" fill="none" stroke="#a78bfa" stroke-width="4"/></g>
-          <ellipse cx="850" cy="578" rx="104" ry="27" fill="#e9e2d2" stroke="#8a7a5f" stroke-width="2.5"/>
-          <g fill="#5b6f96"><rect x="742" y="560" width="26" height="30" rx="7"/><rect x="932" y="560" width="26" height="30" rx="7"/><rect x="812" y="596" width="26" height="26" rx="7"/><rect x="866" y="596" width="26" height="26" rx="7"/></g>
+          <polygon points="740,540 960,540 968,608 738,608" fill="#9fc3d9" opacity=".85"/>
+          <g><rect x="762" y="532" width="132" height="14" rx="3" fill="#e8dcc8"/><rect x="772" y="546" width="8" height="34" fill="#8a7a5f"/><rect x="876" y="546" width="8" height="34" fill="#8a7a5f"/>
+          <rect x="774" y="496" width="54" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="780" y="502" width="42" height="4" fill="#4ade80"/><rect x="780" y="510" width="31" height="4" fill="#38bdf8"/><rect x="780" y="518" width="37" height="4" fill="#f5a623"/>
+          <rect x="834" y="496" width="54" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="840" y="502" width="42" height="4" fill="#fb7185"/><rect x="840" y="510" width="34" height="4" fill="#2dd4bf"/><rect x="840" y="518" width="29" height="4" fill="#a78bfa"/>
+          <rect x="816" y="552" width="30" height="34" rx="6" fill="#4e7a6a"/></g>
+          <g><rect x="918" y="490" width="104" height="64" rx="4" fill="#eef2f8"/><rect x="929" y="501" width="33" height="16" rx="3" fill="#bcd7f5"/><rect x="972" y="501" width="33" height="16" rx="3" fill="#f5d9a0"/><rect x="929" y="527" width="33" height="14" rx="3" fill="#c9ecd9"/><path d="M962 509H972M988 517V527" stroke="#7c8db3" stroke-width="2.5"/></g>
           <polygon class="glass" points="662,624 1088,624 1082,586 662,586" fill="rgba(125,211,252,.10)"/>
           <path d="M662 624L1088 624M662 586L1082 586M768 586L769 624M874 586L876 624M980 586L984 624" stroke="#8fa5cc" stroke-width="3" fill="none"/>
         </g>
@@ -315,12 +317,12 @@ body.classic #officeView{display:none}
         <circle cx="230" cy="700" r="13" fill="#f5e3b8"/><circle cx="970" cy="700" r="13" fill="#f5e3b8"/>
 
         <!-- floating room labels -->
-        <g class="room-label"><rect x="396" y="220" width="150" height="40" rx="10"/><text class="num" x="414" y="246">03</text><text x="440" y="247">Experience</text></g>
-        <g class="room-label"><rect x="654" y="220" width="182" height="40" rx="10"/><text class="num" x="672" y="246">04</text><text x="698" y="247">Certifications</text></g>
-        <g class="room-label"><rect x="420" y="434" width="118" height="40" rx="10"/><text class="num" x="438" y="460">01</text><text x="464" y="461">About</text></g>
-        <g class="room-label"><rect x="662" y="422" width="138" height="40" rx="10"/><text class="num" x="680" y="448">02</text><text x="706" y="449">Projects</text></g>
-        <g class="room-label"><rect x="420" y="626" width="104" height="40" rx="10"/><text class="num" x="438" y="652">05</text><text x="464" y="653">Life</text></g>
-        <g class="room-label"><rect x="676" y="626" width="132" height="40" rx="10"/><text class="num" x="694" y="652">06</text><text x="720" y="653">Contact</text></g>
+        <g class="room-label"><rect x="442" y="220" width="104" height="40" rx="10"/><text class="num" x="460" y="246">05</text><text x="486" y="247">Life</text></g>
+        <g class="room-label"><rect x="676" y="220" width="132" height="40" rx="10"/><text class="num" x="694" y="246">06</text><text x="720" y="247">Contact</text></g>
+        <g class="room-label"><rect x="396" y="434" width="150" height="40" rx="10"/><text class="num" x="414" y="460">03</text><text x="440" y="461">Experience</text></g>
+        <g class="room-label"><rect x="662" y="422" width="182" height="40" rx="10"/><text class="num" x="680" y="448">04</text><text x="706" y="449">Certifications</text></g>
+        <g class="room-label"><rect x="420" y="626" width="118" height="40" rx="10"/><text class="num" x="438" y="652">01</text><text x="464" y="653">About</text></g>
+        <g class="room-label"><rect x="676" y="626" width="138" height="40" rx="10"/><text class="num" x="694" y="652">02</text><text x="720" y="653">Projects</text></g>
 
         <!-- walker -->
         <g id="walker" style="transform:translate(600px,786px)">
@@ -830,12 +832,12 @@ var LENSES=[
 /* ================= OFFICE ================= */
 var ROOMS={
   lobby:{num:"00",label:"Lobby",pos:[600,786],cam:"scale(1) translate(0,0)"},
-  about:{num:"01",label:"About",pos:[492,368],cam:"scale(1.26) translate(9%,2%)"},
-  projects:{num:"02",label:"Projects",pos:[708,356],cam:"scale(1.26) translate(-9%,3%)"},
-  experience:{num:"03",label:"Experience",pos:[492,152],cam:"scale(1.3) translate(9%,11%)"},
-  certifications:{num:"04",label:"Certifications",pos:[708,152],cam:"scale(1.3) translate(-9%,11%)"},
-  life:{num:"05",label:"Life",pos:[492,562],cam:"scale(1.26) translate(9%,-7%)"},
-  contact:{num:"06",label:"Contact",pos:[708,562],cam:"scale(1.26) translate(-9%,-7%)"}
+  about:{num:"01",label:"About",pos:[492,562],cam:"scale(1.26) translate(9%,-7%)"},
+  projects:{num:"02",label:"Projects",pos:[708,562],cam:"scale(1.26) translate(-9%,-7%)"},
+  experience:{num:"03",label:"Experience",pos:[492,368],cam:"scale(1.26) translate(9%,2%)"},
+  certifications:{num:"04",label:"Certifications",pos:[708,356],cam:"scale(1.26) translate(-9%,3%)"},
+  life:{num:"05",label:"Life",pos:[492,152],cam:"scale(1.3) translate(9%,11%)"},
+  contact:{num:"06",label:"Contact",pos:[708,152],cam:"scale(1.3) translate(-9%,11%)"}
 };
 var TOUR=["about","projects","experience","certifications","life","contact"];
 var current="lobby", tourIdx=-1;
