@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Pranav Patil — Data, Cloud & Platform Engineer. Explore the 3D office or switch to Classic view. UT Dallas MS ITM '27, Dallas TX.">
+<link rel="icon" href="data:,">
+<title>Pranav Patil — Data · Cloud · Platform Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080d1a;--bg2:#0b1224;--panel:#0e1730;--panel2:#12203f;
+  --line:#22335c;--line2:#30477c;--text:#eef2fc;--muted:#a9b6d4;--faint:#7c8db3;
+  --accent:#f5a623;--accent2:#38bdf8;--teal:#2dd4bf;--violet:#a78bfa;--rose:#fb7185;--green:#4ade80;
+  --radius:18px;--font:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font:inherit}
+button,a.btn{min-height:40px}
+a{color:var(--accent2)}
+::selection{background:rgba(245,166,35,.35)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+body:not(.classic){overflow:hidden}
+#classicView{display:none}
+body.classic #classicView{display:block}
+body.classic #officeView{display:none}
+
+/* ============ 3D OFFICE VIEW ============ */
+#officeView{position:fixed;inset:0;height:100dvh;background:radial-gradient(900px 520px at 50% -10%,#16264d 0%,#0a1122 55%,#060a16 100%);overflow:hidden}
+.office-top{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px 22px;pointer-events:none}
+.office-top>*{pointer-events:auto}
+.office-brand b{display:block;font-size:21px;letter-spacing:-.02em;line-height:1.15}
+.office-brand span{color:var(--muted);font-size:12.5px}
+.classic-toggle{
+  background:rgba(14,23,48,.85);color:var(--text);border:1px solid var(--accent);
+  border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px;cursor:pointer;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px);white-space:nowrap;
+}
+.classic-toggle:hover{background:var(--accent);color:#1a1200}
+.scene-wrap{position:absolute;inset:0;display:grid;place-items:center;padding:64px 10px 108px}
+.scene{width:min(1180px,100%);transition:transform 1.15s cubic-bezier(.6,.05,.2,1);transform-origin:50% 55%}
+.scene svg{width:100%;height:auto;display:block;filter:drop-shadow(0 34px 50px rgba(0,0,0,.5))}
+.room{cursor:pointer}
+.room .glass{transition:fill .25s}
+.room:hover .glass,.room.active .glass{fill:rgba(125,211,252,.20)}
+.room.active .room-outline{stroke:var(--accent);stroke-width:3}
+.room-label{pointer-events:none}
+.room-label rect{fill:rgba(8,13,26,.92);stroke:rgba(245,166,35,.65);stroke-width:1.2}
+.room-label text{fill:#fff;font-family:var(--font);font-weight:700;font-size:19px}
+.room-label .num{fill:var(--accent);font-family:var(--mono);font-size:13px;font-weight:600}
+#walker{transition:transform 1.25s cubic-bezier(.55,.06,.25,1)}
+#walker .bob{animation:none}
+#walker.walking .bob{animation:bob .34s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+#walker .leg-l,#walker .leg-r{transform-origin:center top}
+#walker.walking .leg-l{animation:step .34s ease-in-out infinite alternate}
+#walker.walking .leg-r{animation:step .34s ease-in-out infinite alternate-reverse}
+@keyframes step{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+.office-hint{
+  position:absolute;left:50%;transform:translateX(-50%);z-index:25;white-space:nowrap;
+  bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  background:rgba(10,17,34,.82);border:1px solid var(--line);border-radius:999px;padding:7px 16px;
+}
+.office-nav{
+  position:absolute;left:50%;transform:translateX(-50%);z-index:30;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:center;
+  background:rgba(10,17,34,.92);border:1px solid var(--line2);border-radius:999px;
+  padding:6px 10px;box-shadow:0 18px 44px rgba(0,0,0,.55);backdrop-filter:blur(10px);max-width:96vw;
+}
+.office-nav button{
+  background:transparent;border:0;color:var(--muted);cursor:pointer;border-radius:999px;
+  padding:9px 13px;font-size:13.5px;font-weight:600;display:inline-flex;gap:7px;align-items:center;white-space:nowrap;
+}
+.office-nav button .n{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.office-nav button:hover{color:var(--text)}
+.office-nav button[aria-current="true"]{background:var(--panel2);color:#fff}
+.office-nav .tour-btn{color:var(--accent);border-left:1px solid var(--line2);border-radius:0 999px 999px 0;padding-left:16px;font-weight:700}
+
+/* side panel */
+.panel{
+  position:absolute;top:76px;right:18px;bottom:96px;z-index:28;width:min(470px,calc(100vw - 24px));
+  background:rgba(11,18,36,.97);border:1px solid var(--line2);border-radius:20px;
+  box-shadow:0 30px 70px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;
+  display:none;
+}
+.panel.open{display:flex;animation:panelIn .5s cubic-bezier(.6,.05,.2,1)}
+@keyframes panelIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.panel-head{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.panel-head .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.panel-close{background:transparent;border:1px solid var(--line2);color:var(--muted);width:36px;height:36px;min-height:36px;border-radius:50%;cursor:pointer;font-size:15px;flex:none}
+.panel-close:hover{color:#fff;border-color:var(--accent)}
+.tour-bar{display:none;margin-top:12px}
+.tour-bar.on{display:block}
+.tour-progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.tour-progress i{display:block;height:100%;background:var(--accent);border-radius:4px;width:0}
+.tour-row{display:flex;align-items:center;gap:8px}
+.tour-row span{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-right:auto}
+.tour-row button{border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--muted)}
+.tour-row .next{background:var(--accent);border-color:var(--accent);color:#1a1200}
+.panel-body{overflow-y:auto;padding:20px 22px 28px;overscroll-behavior:contain}
+.panel-body h2{font-size:27px;letter-spacing:-.025em;line-height:1.18;margin:0 0 12px}
+.panel-body p{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.panel-body p b{color:var(--text)}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 10px}
+.stat .n{font-size:21px;font-weight:800;color:var(--accent);letter-spacing:-.02em}
+.stat .l{color:var(--muted);font-size:10.5px;line-height:1.4;margin-top:2px}
+.skill-group h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:16px 0 8px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-family:var(--mono);font-size:11.5px;color:#cfe0ff;background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.35);padding:5px 10px;border-radius:999px}
+.tag.amber{color:#fde68a;background:rgba(245,166,35,.10);border-color:rgba(245,166,35,.4)}
+.tag.teal{color:#99f6e4;background:rgba(45,212,191,.10);border-color:rgba(45,212,191,.4)}
+.mini-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px 17px;margin-bottom:12px}
+.mini-card .kind{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.mini-card h3{margin:0 0 6px;font-size:16.5px;letter-spacing:-.01em}
+.mini-card p{font-size:13.5px;margin:0 0 10px}
+.mini-card .gh{font-size:13px;font-weight:700;text-decoration:none}
+.mini-card .gh:hover{text-decoration:underline}
+.mini-job{border-left:2px solid var(--line2);padding:0 0 18px 16px;position:relative}
+.mini-job::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--bg2);border:2.5px solid var(--accent)}
+.mini-job h3{margin:0;font-size:15.5px}
+.mini-job .org{color:var(--accent2);font-weight:700;font-size:13.5px}
+.mini-job .when{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.mini-job p{font-size:13.5px;margin:6px 0 0}
+.life-ic{font-size:26px;margin-bottom:8px}
+.cert-group{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:18px 0 9px;font-weight:600}
+.cert-row{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px}
+.cert-row .medal{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle at 35% 30%,rgba(245,166,35,.45),rgba(245,166,35,.12));border:2px solid rgba(245,166,35,.65)}
+.cert-row b{display:block;font-size:14.5px;line-height:1.35}
+.cert-row span{color:var(--faint);font-size:12px}
+.contact-links{display:grid;gap:10px;margin-top:6px}
+.contact-links a,.contact-links button{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line2);border-radius:13px;padding:14px 16px;
+  color:var(--text);font-weight:700;font-size:14px;text-align:left;width:100%;
+}
+.contact-links a:hover,.contact-links button:hover{border-color:var(--accent)}
+.contact-links span{color:var(--faint);font-size:12px;font-weight:500}
+@media(max-width:760px){
+  .office-top{padding:14px 16px}
+  .office-brand b{font-size:17px}
+  .classic-toggle{padding:9px 15px;font-size:13px}
+  .scene-wrap{padding:76px 0 128px;align-items:center;overflow:hidden}
+  .scene{width:100vw;max-width:none}
+  .office-brand{max-width:52vw}
+  .office-brand span{font-size:11.5px;line-height:1.35;display:block}
+  .panel{top:auto;left:10px;right:10px;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:auto;max-height:52dvh}
+  .office-hint{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:10.5px;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  .office-nav{border-radius:22px;padding:5px 6px;width:calc(100vw - 16px)}
+  .office-nav button{padding:7px 7px;font-size:11.5px;gap:3px}
+  .scene-wrap{padding-bottom:150px}
+  .panel{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .office-nav .tour-btn{padding-left:11px}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .panel-body h2{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 3D OFFICE VIEW ================= -->
+<div id="officeView" aria-label="3D office portfolio">
+  <div class="office-top">
+    <div class="office-brand"><b>Pranav Patil</b><span>MS ITM · UT Dallas ’27 · Data, Cloud &amp; Platform</span></div>
+    <button class="classic-toggle" id="toClassic" type="button">Classic view ⇄</button>
+  </div>
+
+  <div class="scene-wrap">
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 1200 860" role="img" aria-label="Isometric office floorplan with six rooms. Use the navigation below or click a room.">
+        <defs>
+          <pattern id="tiles" width="56" height="56" patternUnits="userSpaceOnUse">
+            <path d="M56 0H0V56" fill="none" stroke="rgba(120,150,210,.14)" stroke-width="1.4"/>
+          </pattern>
+          <pattern id="wood" width="90" height="26" patternUnits="userSpaceOnUse">
+            <rect width="90" height="26" fill="#7a5638"/>
+            <path d="M0 25.4H90M45 0V26" stroke="rgba(40,22,8,.45)" stroke-width="1.6"/>
+            <path d="M6 9H84M14 18H76" stroke="rgba(255,214,160,.10)" stroke-width="3"/>
+          </pattern>
+          <linearGradient id="corridor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5d7196"/><stop offset="1" stop-color="#8498bd"/>
+          </linearGradient>
+          <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#39496e"/><stop offset="1" stop-color="#232f4e"/>
+          </linearGradient>
+        </defs>
+
+        <!-- outer floor + exterior apron -->
+        <polygon points="225,18 975,18 1156,832 44,832" fill="#141d33"/>
+        <polygon points="225,18 975,18 1156,832 44,832" fill="url(#tiles)"/>
+        <polygon points="225,18 975,18 1156,832 44,832" fill="none" stroke="#2c3d66" stroke-width="3"/>
+        <polygon points="225,18 44,832 44,772 225,-38" fill="url(#wallL)" opacity=".5"/>
+        <polygon points="975,18 1156,832 1156,772 975,-38" fill="url(#wallL)" opacity=".5"/>
+        <!-- corridor spine + cross corridors -->
+        <polygon points="566,18 634,18 650,640 550,640" fill="url(#corridor)" opacity=".92"/>
+        <polygon points="170,224 1030,224 1036,250 164,250" fill="url(#corridor)" opacity=".45"/>
+        <polygon points="140,440 1060,440 1064,466 136,466" fill="url(#corridor)" opacity=".45"/>
+
+        <!-- ===== 03 EXPERIENCE (back-left, compact) ===== -->
+        <g class="room" data-room="experience" tabindex="0" role="button" aria-label="Open Experience cabin">
+          <polygon class="room-outline" points="246,40 548,40 544,216 204,216" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
+          <polygon points="292,140 462,140 458,202 286,202" fill="#b7a6d9" opacity=".75"/>
+          <g><rect x="322" y="86" width="96" height="13" rx="3" fill="#e8dcc8"/><rect x="330" y="99" width="8" height="30" fill="#8a7a5f"/><rect x="402" y="99" width="8" height="30" fill="#8a7a5f"/>
+          <rect x="346" y="54" width="48" height="32" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="351" y="59" width="38" height="4" fill="#2dd4bf"/><rect x="351" y="67" width="27" height="4" fill="#38bdf8"/><rect x="351" y="75" width="33" height="4" fill="#f5a623"/>
+          <rect x="356" y="106" width="28" height="32" rx="6" fill="#5b6f96"/></g>
+          <g><rect x="252" y="52" width="56" height="66" rx="3" fill="#3a2f22" stroke="#8a7a5f" stroke-width="2.5"/>
+          <rect x="258" y="58" width="20" height="16" fill="#f3e9d2"/><rect x="282" y="58" width="20" height="16" fill="#f5d9a0"/>
+          <rect x="258" y="80" width="20" height="16" fill="#c9ecd9"/><rect x="282" y="80" width="20" height="16" fill="#f3e9d2"/>
+          <rect x="270" y="100" width="20" height="13" fill="#bcd7f5"/></g>
+          <polygon class="glass" points="204,216 544,216 544,178 208,178" fill="rgba(125,211,252,.10)"/>
+          <path d="M204 216L544 216M208 178L544 178M290 178L288 216M375 178L374 216M460 178L460 216" stroke="#8fa5cc" stroke-width="3" fill="none"/>
+        </g>
+
+        <!-- ===== 04 CERTIFICATIONS (back-right, badge wall) ===== -->
+        <g class="room" data-room="certifications" tabindex="0" role="button" aria-label="Open Certifications cabin">
+          <polygon class="room-outline" points="652,40 954,40 996,216 656,216" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
+          <polygon points="728,142 898,142 904,202 724,202" fill="#e8c98a" opacity=".8"/>
+          <g><rect x="688" y="50" width="196" height="74" rx="5" fill="#1a2440" stroke="#f5a623" stroke-width="2.5"/>
+          <g font-size="17" text-anchor="middle">
+            <circle cx="722" cy="76" r="15" fill="rgba(245,166,35,.2)" stroke="#f5a623" stroke-width="2"/><text x="722" y="82">☁️</text>
+            <circle cx="772" cy="76" r="15" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="2"/><text x="772" y="82">🔷</text>
+            <circle cx="822" cy="76" r="15" fill="rgba(245,166,35,.2)" stroke="#f5a623" stroke-width="2"/><text x="822" y="82">📈</text>
+            <circle cx="747" cy="106" r="13" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="2"/><text x="747" y="112" font-size="14">🔷</text>
+            <circle cx="797" cy="106" r="13" fill="rgba(167,139,250,.2)" stroke="#a78bfa" stroke-width="2"/><text x="797" y="112" font-size="14">🤖</text>
+            <circle cx="847" cy="106" r="13" fill="rgba(45,212,191,.18)" stroke="#2dd4bf" stroke-width="2"/><text x="847" y="112" font-size="14">🌐</text>
+          </g></g>
+          <g><path d="M922 128h34l-5 26a12 12 0 0 1-24 0z" fill="#f5c542" stroke="#b8860b" stroke-width="2"/>
+          <path d="M922 134c-12-2-14 12-4 16M956 134c12-2 14 12 4 16" fill="none" stroke="#b8860b" stroke-width="3.5"/>
+          <rect x="934" y="166" width="10" height="12" fill="#b8860b"/><rect x="924" y="178" width="30" height="7" rx="2" fill="#8a6a1f"/>
+          <text x="939" y="148" text-anchor="middle" font-size="15">★</text></g>
+          <g><rect x="726" y="150" width="104" height="13" rx="3" fill="#e8dcc8"/><rect x="734" y="163" width="8" height="28" fill="#8a7a5f"/><rect x="814" y="163" width="8" height="28" fill="#8a7a5f"/>
+          <rect x="762" y="156" width="32" height="30" rx="6" fill="#a87f2d"/></g>
+          <polygon class="glass" points="656,216 996,216 992,178 656,178" fill="rgba(125,211,252,.10)"/>
+          <path d="M656 216L996 216M656 178L992 178M740 178L741 216M825 178L827 216M910 178L914 216" stroke="#8fa5cc" stroke-width="3" fill="none"/>
+        </g>
+
+        <!-- ===== 01 ABOUT (mid-left, largest, subdivided) ===== -->
+        <g class="room" data-room="about" tabindex="0" role="button" aria-label="Open About cabin">
+          <polygon class="room-outline" points="182,258 544,258 540,432 142,432" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
+          <polygon points="252,342 452,342 448,414 242,414" fill="#b7a6d9" opacity=".8"/>
+          <path d="M452 258L450 432" stroke="rgba(143,165,204,.55)" stroke-width="3" stroke-dasharray="7 6"/>
+          <g><rect x="288" y="306" width="112" height="14" rx="3" fill="#e8dcc8"/><rect x="297" y="320" width="8" height="34" fill="#8a7a5f"/><rect x="384" y="320" width="8" height="34" fill="#8a7a5f"/>
+          <rect x="318" y="270" width="54" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="324" y="276" width="42" height="4" fill="#2dd4bf"/><rect x="324" y="284" width="31" height="4" fill="#a78bfa"/><rect x="324" y="292" width="37" height="4" fill="#38bdf8"/>
+          <rect x="330" y="328" width="30" height="34" rx="6" fill="#7a6aa8"/></g>
+          <g><rect x="192" y="292" width="26" height="104" rx="3" fill="#4a3a28"/><path d="M196 318H214M196 344H214M196 370H214" stroke="#c9a86a" stroke-width="4"/>
+          <rect x="198" y="300" width="5" height="14" fill="#fb7185"/><rect x="205" y="300" width="5" height="14" fill="#38bdf8"/><rect x="198" y="352" width="5" height="14" fill="#2dd4bf"/><rect x="205" y="352" width="5" height="14" fill="#f5a623"/></g>
+          <g><circle cx="496" cy="318" r="24" fill="#16264d" stroke="#f5a623" stroke-width="2.5"/><text x="496" y="326" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="17" fill="#f5a623">PP</text></g>
+          <polygon class="glass" points="142,432 540,432 540,390 146,390" fill="rgba(125,211,252,.10)"/>
+          <path d="M142 432L540 432M146 390L540 390M245 390L242 432M345 390L344 432M445 390L445 432" stroke="#8fa5cc" stroke-width="3" fill="none"/>
+        </g>
+
+        <!-- ===== 02 PROJECTS (mid-right, staggered higher) ===== -->
+        <g class="room" data-room="projects" tabindex="0" role="button" aria-label="Open Projects cabin">
+          <polygon class="room-outline" points="656,246 1018,246 1058,420 660,420" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
+          <polygon points="742,336 932,336 942,402 740,402" fill="#9fc3d9" opacity=".85"/>
+          <g><rect x="762" y="300" width="128" height="14" rx="3" fill="#e8dcc8"/><rect x="772" y="314" width="8" height="34" fill="#8a7a5f"/><rect x="874" y="314" width="8" height="34" fill="#8a7a5f"/>
+          <rect x="774" y="264" width="52" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="780" y="270" width="40" height="4" fill="#4ade80"/><rect x="780" y="278" width="29" height="4" fill="#38bdf8"/><rect x="780" y="286" width="35" height="4" fill="#f5a623"/>
+          <rect x="832" y="264" width="52" height="36" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="838" y="270" width="40" height="4" fill="#fb7185"/><rect x="838" y="278" width="32" height="4" fill="#2dd4bf"/><rect x="838" y="286" width="27" height="4" fill="#a78bfa"/>
+          <rect x="812" y="322" width="30" height="34" rx="6" fill="#4e7a6a"/></g>
+          <g><rect x="908" y="258" width="100" height="62" rx="4" fill="#eef2f8"/><rect x="918" y="269" width="32" height="15" rx="3" fill="#bcd7f5"/><rect x="960" y="269" width="32" height="15" rx="3" fill="#f5d9a0"/><rect x="918" y="294" width="32" height="13" rx="3" fill="#c9ecd9"/><path d="M950 276H960M976 284V294" stroke="#7c8db3" stroke-width="2.5"/></g>
+          <polygon class="glass" points="660,420 1058,420 1052,378 660,378" fill="rgba(125,211,252,.10)"/>
+          <path d="M660 420L1058 420M660 378L1052 378M760 378L761 420M860 378L862 420M960 378L964 420" stroke="#8fa5cc" stroke-width="3" fill="none"/>
+        </g>
+
+        <!-- ===== 05 LIFE (front-left lounge) ===== -->
+        <g class="room" data-room="life" tabindex="0" role="button" aria-label="Open Life cabin">
+          <polygon class="room-outline" points="152,474 542,474 538,624 112,624" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
+          <polygon points="226,548 430,548 426,608 216,608" fill="#9fd9c9" opacity=".8"/>
+          <g><rect x="252" y="492" width="128" height="52" rx="4" fill="#101a30" stroke="#3b4f80"/><polygon points="256,540 300,508 332,524 376,498 376,540" fill="#2f9e7e"/><circle cx="358" cy="506" r="7" fill="#f5d9a0"/>
+          <rect x="298" y="552" width="36" height="38" rx="7" fill="#e8b34b"/></g>
+          <g><rect x="160" y="556" width="120" height="42" rx="12" fill="#c99b78"/><rect x="160" y="542" width="120" height="26" rx="11" fill="#d9ae8c"/><rect x="150" y="550" width="22" height="48" rx="10" fill="#bd8d68"/><rect x="268" y="550" width="22" height="48" rx="10" fill="#bd8d68"/></g>
+          <g><polygon points="452,512 490,500 496,546 458,558" fill="#f3e9d2" stroke="#8a7a5f" stroke-width="3"/><circle cx="475" cy="520" r="9" fill="#e8834b"/><path d="M460 552L475 532L488 544" stroke="#5b7a4e" stroke-width="4" fill="none"/></g>
+          <polygon class="glass" points="112,624 538,624 538,586 118,586" fill="rgba(125,211,252,.10)"/>
+          <path d="M112 624L538 624M118 586L538 586M222 586L220 624M328 586L327 624M434 586L434 624" stroke="#8fa5cc" stroke-width="3" fill="none"/>
+        </g>
+
+        <!-- ===== 06 CONTACT (front-right meeting room) ===== -->
+        <g class="room" data-room="contact" tabindex="0" role="button" aria-label="Open Contact cabin">
+          <polygon class="room-outline" points="658,474 1048,474 1088,624 662,624" fill="url(#wood)" stroke="#46598a" stroke-width="2"/>
+          <polygon points="740,540 960,540 968,608 738,608" fill="#e8b7c3" opacity=".75"/>
+          <g><rect x="776" y="486" width="150" height="54" rx="5" fill="#101a30" stroke="#3b4f80"/>
+          <rect x="788" y="496" width="86" height="6" fill="#2dd4bf"/><rect x="788" y="508" width="64" height="6" fill="#f5a623"/><rect x="788" y="520" width="74" height="6" fill="#38bdf8"/>
+          <circle cx="902" cy="513" r="14" fill="none" stroke="#a78bfa" stroke-width="4"/></g>
+          <ellipse cx="850" cy="578" rx="104" ry="27" fill="#e9e2d2" stroke="#8a7a5f" stroke-width="2.5"/>
+          <g fill="#5b6f96"><rect x="742" y="560" width="26" height="30" rx="7"/><rect x="932" y="560" width="26" height="30" rx="7"/><rect x="812" y="596" width="26" height="26" rx="7"/><rect x="866" y="596" width="26" height="26" rx="7"/></g>
+          <polygon class="glass" points="662,624 1088,624 1082,586 662,586" fill="rgba(125,211,252,.10)"/>
+          <path d="M662 624L1088 624M662 586L1082 586M768 586L769 624M874 586L876 624M980 586L984 624" stroke="#8fa5cc" stroke-width="3" fill="none"/>
+        </g>
+
+        <g id="plants"></g>
+
+        <!-- ===== LOBBY ===== -->
+        <g class="room" data-room="lobby" tabindex="0" role="button" aria-label="Back to Lobby">
+          <polygon points="96,640 1104,640 1148,820 52,820" fill="rgba(56,189,248,.03)"/>
+        </g>
+        <text x="600" y="700" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="52" letter-spacing="2" fill="#f4f7ff">PRANAV PATIL</text>
+        <text x="600" y="727" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="15.5" letter-spacing="4" fill="#f5a623">MS ITM · UT DALLAS · DATA, CLOUD &amp; PLATFORM</text>
+        <g><rect x="140" y="742" width="156" height="46" rx="13" fill="#c99b78"/><rect x="140" y="728" width="156" height="27" rx="11" fill="#d9ae8c"/><rect x="129" y="736" width="24" height="52" rx="10" fill="#bd8d68"/><rect x="283" y="736" width="24" height="52" rx="10" fill="#bd8d68"/></g>
+        <g><polygon points="884,736 1068,736 1084,796 898,796" fill="#e9e2d2" stroke="#46598a" stroke-width="2"/>
+        <polygon points="884,736 1068,736 1056,718 896,718" fill="#ffffff"/>
+        <rect x="952" y="684" width="52" height="34" rx="3" fill="#101a30" stroke="#3b4f80"/><rect x="958" y="691" width="40" height="4" fill="#2dd4bf"/><rect x="958" y="699" width="30" height="4" fill="#f5a623"/><rect x="958" y="707" width="36" height="4" fill="#38bdf8"/>
+        <text x="984" y="772" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" letter-spacing="3" fill="#7a6a4a">RECEPTION</text></g>
+        <g><rect x="514" y="794" width="172" height="25" rx="4" fill="#0d1528" stroke="#30477c"/><text x="600" y="811" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="13.5" letter-spacing="4" fill="#f5a623">COME ON IN</text></g>
+        <g stroke="#8fa5cc" stroke-width="4"><path d="M196 796L228 706"/><path d="M1004 796L972 706"/></g>
+        <circle cx="230" cy="700" r="13" fill="#f5e3b8"/><circle cx="970" cy="700" r="13" fill="#f5e3b8"/>
+
+        <!-- floating room labels -->
+        <g class="room-label"><rect x="396" y="220" width="150" height="40" rx="10"/><text class="num" x="414" y="246">03</text><text x="440" y="247">Experience</text></g>
+        <g class="room-label"><rect x="654" y="220" width="182" height="40" rx="10"/><text class="num" x="672" y="246">04</text><text x="698" y="247">Certifications</text></g>
+        <g class="room-label"><rect x="420" y="434" width="118" height="40" rx="10"/><text class="num" x="438" y="460">01</text><text x="464" y="461">About</text></g>
+        <g class="room-label"><rect x="662" y="422" width="138" height="40" rx="10"/><text class="num" x="680" y="448">02</text><text x="706" y="449">Projects</text></g>
+        <g class="room-label"><rect x="420" y="626" width="104" height="40" rx="10"/><text class="num" x="438" y="652">05</text><text x="464" y="653">Life</text></g>
+        <g class="room-label"><rect x="676" y="626" width="132" height="40" rx="10"/><text class="num" x="694" y="652">06</text><text x="720" y="653">Contact</text></g>
+
+        <!-- walker -->
+        <g id="walker" style="transform:translate(600px,786px)">
+          <g class="bob">
+            <ellipse cx="0" cy="34" rx="17" ry="5.5" fill="rgba(0,0,0,.4)"/>
+            <rect class="leg-l" x="-9" y="12" width="7" height="20" rx="3" fill="#2b3a5c"/>
+            <rect class="leg-r" x="2" y="12" width="7" height="20" rx="3" fill="#22304e"/>
+            <rect x="-13" y="-18" width="26" height="34" rx="9" fill="#2dd4bf"/>
+            <rect x="-13" y="-18" width="26" height="10" rx="5" fill="#25b3a2"/>
+            <rect x="-19" y="-14" width="7" height="24" rx="3.5" fill="#25b3a2"/>
+            <rect x="12" y="-14" width="7" height="24" rx="3.5" fill="#25b3a2"/>
+            <circle cx="0" cy="-30" r="13" fill="#c98d5f"/>
+            <path d="M-13 -32a13 13 0 0 1 26 0l0 -3a13 10 0 0 0 -26 0z" fill="#2a2118"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="office-hint" id="officeHint">Guided tour · press any key or click to explore on your own</div>
+
+  <aside class="panel" id="panel" aria-label="Section details" aria-live="polite">
+    <div class="panel-head">
+      <div class="row">
+        <span class="panel-kicker" id="panelKicker">Cabin 01 · About</span>
+        <button class="panel-close" id="panelClose" type="button" aria-label="Close panel">✕</button>
+      </div>
+      <div class="tour-bar" id="tourBar">
+        <div class="tour-progress"><i id="tourFill"></i></div>
+        <div class="tour-row">
+          <span id="tourCount">Guided tour · 1 of 6</span>
+          <button class="next" id="tourNext" type="button">Next</button>
+          <button id="tourStop" type="button">Stop tour</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </aside>
+
+  <nav class="office-nav" id="officeNav" aria-label="Office rooms">
+    <button type="button" data-go="lobby" aria-current="true"><span class="n">00</span>Lobby</button>
+    <button type="button" data-go="about"><span class="n">01</span>About</button>
+    <button type="button" data-go="projects"><span class="n">02</span>Projects</button>
+    <button type="button" data-go="experience"><span class="n">03</span>Experience</button>
+    <button type="button" data-go="certifications"><span class="n">04</span>Certifications</button>
+    <button type="button" data-go="life"><span class="n">05</span>Life</button>
+    <button type="button" data-go="contact"><span class="n">06</span>Contact</button>
+    <button type="button" class="tour-btn" id="tourBtn">▶ Tour</button>
+  </nav>
+</div>
+
+<style>
+/* ============ CLASSIC VIEW ============ */
+#classicView{
+  --c-accent:#818cf8;--c-accent2:#38bdf8;
+  background:
+    radial-gradient(760px 420px at 8% -4%,rgba(99,102,241,.22),transparent 65%),
+    radial-gradient(820px 460px at 96% 6%,rgba(56,189,248,.14),transparent 65%),
+    linear-gradient(rgba(120,150,230,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,150,230,.05) 1px,transparent 1px),
+    #090e20;
+  background-size:auto,auto,54px 54px,54px 54px,auto;
+  min-height:100dvh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.c-nav{position:sticky;top:14px;z-index:50;margin:14px auto 0;max-width:1080px;width:calc(100% - 28px);
+  display:flex;align-items:center;gap:10px;padding:9px 10px 9px 18px;border-radius:999px;
+  background:rgba(13,20,42,.88);border:1px solid var(--line2);backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.c-nav .brand{font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.c-nav .brand small{display:block;font-weight:500;color:var(--faint);font-size:10.5px}
+.c-links{display:flex;gap:2px;margin-left:auto}
+.c-links a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;padding:9px 11px;border-radius:999px;white-space:nowrap}
+.c-links a:hover{color:#fff;background:var(--panel2)}
+.office-toggle{background:linear-gradient(92deg,#f5a623,#f97316);color:#1a1200;border:0;border-radius:999px;
+  padding:11px 18px;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.office-toggle:hover{filter:brightness(1.1)}
+.accent-dots{display:flex;gap:6px;align-items:center;padding:0 4px}
+.accent-dots button{width:20px;height:20px;min-height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.accent-dots button[aria-pressed="true"]{border-color:#fff}
+@media(max-width:900px){.c-links{display:none}.c-nav .brand small{display:none}}
+.c-hero{padding:76px 0 10px;text-align:left;position:relative}
+.avail{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#c7d2fe;
+  background:rgba(67,56,202,.30);border:1px solid rgba(129,140,248,.5);padding:7px 14px;border-radius:999px}
+.avail .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.c-hero h1{font-size:clamp(44px,8vw,84px);line-height:1.02;letter-spacing:-.035em;margin:20px 0 8px;font-weight:800}
+.c-hero h1 .grad{background:linear-gradient(92deg,var(--c-accent),var(--c-accent2) 60%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.type-line{font-size:clamp(19px,3vw,27px);font-weight:700;margin:12px 0 4px;min-height:1.45em}
+.type-line .rot{color:var(--accent)}
+.caret{display:inline-block;width:2.5px;height:1em;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lede{color:var(--muted);font-size:16.5px;max-width:64ch;margin:14px 0 0}
+.lede strong{color:var(--text)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer;font-weight:700;font-size:14px;border-radius:12px;padding:12px 19px;border:1px solid transparent}
+.btn.primary{background:linear-gradient(92deg,#4f46e5,#0284c7);color:#fff}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.ghost{background:var(--panel);color:var(--text);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--c-accent)}
+.hero-meta{margin-top:18px;color:var(--faint);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0 4px}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:rgba(14,23,48,.8);border:1px solid var(--line);border-radius:15px;padding:17px}
+.metric .n{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.metric .n em{font-style:normal;color:var(--accent)}
+.metric .l{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.45}
+section.c-sec{padding:56px 0 6px;scroll-margin-top:96px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.sec-num{font-family:var(--mono);color:var(--accent);font-size:13px;font-weight:600}
+.c-sec h2{font-size:clamp(26px,3.8vw,36px);letter-spacing:-.025em;margin:0;font-weight:800}
+.sec-sub{color:var(--muted);max-width:72ch;margin:7px 0 24px;font-size:15px}
+.about-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:16px;align-items:start}
+@media(max-width:860px){.about-grid{grid-template-columns:1fr}}
+.about-card{background:rgba(14,23,48,.85);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.about-card h3{margin:0 0 10px;font-size:20px;letter-spacing:-.015em}
+.about-card p{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+.about-card p b{color:var(--text)}
+.proof{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.proof li{display:flex;gap:10px;font-size:14.5px;color:#d7e1f5}
+.proof li::before{content:"▸";color:var(--accent);font-weight:700;flex:none}
+.proof b{color:#fff}
+.certs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+@media(max-width:520px){.certs{grid-template-columns:1fr}}
+.cert{display:flex;gap:11px;align-items:center;background:rgba(18,32,63,.7);border:1px solid var(--line2);border-radius:13px;padding:12px 14px}
+.cert .badge{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:17px;background:rgba(245,166,35,.13);border:1px solid rgba(245,166,35,.4)}
+.cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.cert-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.cert-grid{grid-template-columns:1fr}}
+.cert-big{background:rgba(14,23,48,.88);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.cert-big .medal{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:radial-gradient(circle at 35% 30%,rgba(245,166,35,.5),rgba(245,166,35,.12));border:2px solid rgba(245,166,35,.7);margin-bottom:14px}
+.cert-big .issuer{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.cert-big h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em;line-height:1.35}
+.cert-big p{color:var(--muted);font-size:13.5px;margin:0}
+.cert b{display:block;font-size:13px;line-height:1.35}
+.cert span{color:var(--faint);font-size:11.5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filter{background:transparent;border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--text);color:#0a0f22;border-color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;background:rgba(14,23,48,.88);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column}
+.card:hover{border-color:var(--line2)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card h3{margin:0;font-size:18.5px;letter-spacing:-.015em;line-height:1.3}
+.card .kind{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px}
+.gh-btn{flex:none;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:12.5px;font-weight:700;color:var(--accent2);border:1px solid var(--line2);border-radius:9px;padding:8px 11px;background:var(--bg2);min-height:40px}
+.gh-btn:hover{border-color:var(--accent2)}
+.card p{color:var(--muted);font-size:14.5px;margin:10px 0 0}
+.card p b{color:var(--text)}
+.arch{font-family:var(--mono);font-size:11.5px;color:#a5c8f5;background:#070c1c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:14px;line-height:1.7;overflow-wrap:anywhere}
+.card .tags{margin-top:14px}
+.demo{margin-top:16px;border-top:1px dashed var(--line2);padding-top:16px}
+.demo-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.demo-label .sim{text-transform:none;letter-spacing:0}
+.graph-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+@media(max-width:480px){.graph-wrap{grid-template-columns:1fr}}
+.graph-wrap svg{width:100%;height:auto;display:block}
+.gnode{cursor:pointer}
+.gnode circle{fill:#0c1633;stroke:var(--line2);stroke-width:1.5}
+.gnode text{fill:#c9d6f2;font-family:var(--mono);font-size:9.5px;text-anchor:middle;pointer-events:none}
+.gnode:hover circle,.gnode.active circle{stroke:var(--teal);fill:#0d2b2a}
+.gedge{stroke:#30477c;stroke-width:1.4}
+.gedge.hot{stroke:var(--teal);stroke-width:2.2}
+.graph-info{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:13.5px;color:var(--muted);min-height:96px}
+.graph-info b{color:var(--text);display:block;margin-bottom:4px;font-size:14.5px}
+.id-records{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+@media(max-width:480px){.id-records{grid-template-columns:1fr}.id-arrow{transform:rotate(90deg);justify-self:center}}
+.rec{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px}
+.rec .src{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.rec div{color:var(--muted);line-height:1.6}
+.rec div b{color:var(--text)}
+.rec.merged{border-color:rgba(45,212,191,.55);background:rgba(13,84,74,.18)}
+.id-arrow{align-self:center;color:var(--teal);font-size:20px;font-weight:700}
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.slider-row label{font-size:13px;font-weight:600;color:var(--muted)}
+.slider-row output{font-family:var(--mono);font-weight:600;color:var(--accent);min-width:44px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--teal);height:36px;cursor:pointer}
+.verdict{margin-top:10px;font-size:13.5px;border-radius:10px;padding:10px 13px;border:1px solid var(--line);background:var(--bg2);color:var(--muted)}
+.verdict b{color:var(--text)}
+.verdict.good{border-color:rgba(74,222,128,.5)}
+.verdict.bad{border-color:rgba(251,113,133,.5)}
+.term{background:#05080f;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.term-bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center}
+.term-bar i{width:10px;height:10px;border-radius:50%;display:block}
+.term-bar span{font-family:var(--mono);font-size:11px;color:var(--faint);margin-left:6px}
+.term-out{font-family:var(--mono);font-size:12px;line-height:1.75;padding:13px 15px;height:168px;overflow-y:auto;color:#a9c6f0;white-space:pre-wrap;word-break:break-word}
+.term-out .req{color:#fde68a}.term-out .ok{color:var(--green)}.term-out .dim{color:#5b6f96}
+.term-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.term-btns button{font-family:var(--mono);font-size:12px;background:var(--bg2);color:#bae6fd;border:1px solid var(--line2);border-radius:9px;padding:9px 12px;cursor:pointer}
+.term-btns button:hover{border-color:var(--accent2)}
+.term-btns button b{color:var(--green)}
+.term-btns button b.post{color:var(--accent)}
+.term-btns button b.del{color:var(--rose)}
+.cache-row{display:flex;gap:9px;flex-wrap:wrap}
+.cache-row select{flex:1;min-width:200px;background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13.5px;min-height:44px}
+.cache-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}
+.cstep{font-family:var(--mono);font-size:11px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);color:var(--faint);background:var(--bg2);transition:all .25s}
+.cstep.on{color:#052e2b;background:var(--teal);border-color:var(--teal);font-weight:600}
+.cstep.skip{opacity:.38;text-decoration:line-through}
+.carrow{color:var(--faint);font-size:12px}
+.cache-log{margin-top:12px;font-size:13.5px;color:var(--muted);min-height:42px}
+.cache-log b{color:var(--text)}
+.bars{display:grid;gap:9px;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 52px;gap:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.bar-track{height:12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#4f46e5,var(--accent2))}
+.bar-row output{font-family:var(--mono);color:var(--text);text-align:right;font-size:12px}
+.note{color:var(--faint);font-size:13px;margin-top:14px}
+.timeline{position:relative;margin-top:6px;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--accent),var(--accent2),var(--violet),var(--teal));opacity:.6;border-radius:2px}
+.job{position:relative;padding:0 0 30px}
+.job::before{content:"";position:absolute;left:-26px;top:7px;width:12px;height:12px;border-radius:50%;background:#090e20;border:3px solid var(--accent)}
+.job:nth-child(2)::before{border-color:var(--accent2)}
+.job:nth-child(3)::before{border-color:var(--violet)}
+.job:nth-child(4)::before{border-color:var(--teal)}
+.job-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.job h3{margin:0;font-size:18px;letter-spacing:-.015em}
+.job .org{color:var(--accent2);font-weight:700}
+.job .when{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--faint);white-space:nowrap}
+.job .where{color:var(--faint);font-size:13px;margin-top:2px}
+.job ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:7px;max-width:82ch}
+.job li{color:var(--muted);font-size:14.5px;padding-left:18px;position:relative}
+.job li::before{content:"—";position:absolute;left:0;color:var(--faint)}
+.job li b{color:var(--text)}
+.job .tags{margin-top:12px}
+@media(max-width:640px){.job .when{margin-left:0;width:100%}}
+.life-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.life-grid{grid-template-columns:1fr}}
+.life-card{background:rgba(14,23,48,.88);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.life-card .ic{font-size:30px}
+.life-card h3{margin:12px 0 7px;font-size:17px}
+.life-card p{color:var(--muted);font-size:14px;margin:0}
+.life-card .tags{margin-top:14px}
+.contact{margin:60px 0 0;border:1px solid var(--line2);border-radius:24px;padding:40px 30px;text-align:center;
+  background:radial-gradient(560px 260px at 50% -20%,rgba(99,102,241,.35),transparent 65%),linear-gradient(135deg,#1b2450,#0e1730 60%,#0a2a3a)}
+.contact h2{font-size:clamp(27px,4.2vw,40px);margin:0;letter-spacing:-.025em}
+.contact p{color:var(--muted);max-width:58ch;margin:13px auto 0}
+.contact .hero-cta{justify-content:center}
+footer{padding:30px 0 46px;color:var(--faint);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none;padding:6px 0;display:inline-block}
+#palette{position:fixed;inset:0;z-index:120;background:rgba(3,6,16,.74);backdrop-filter:blur(6px);display:none;padding:12vh 16px 16px}
+#palette.open{display:block}
+.pal-box{max-width:560px;margin:0 auto;background:var(--panel2);border:1px solid var(--line2);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.pal-box input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:17px 18px;font-size:16px;outline:none;min-height:54px}
+.pal-list{max-height:46vh;overflow-y:auto;padding:8px}
+.pal-item{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;border:0;color:var(--text);padding:12px 13px;border-radius:10px;cursor:pointer;font-size:14.5px;font-weight:600}
+.pal-item span{color:var(--faint);font-weight:500;font-size:12.5px}
+.pal-item:hover{background:var(--panel)}
+.pal-empty{padding:18px;color:var(--faint);font-size:14px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+</style>
+
+<!-- ================= CLASSIC VIEW ================= -->
+<div id="classicView">
+  <nav class="c-nav" aria-label="Classic view navigation">
+    <span class="brand">Pranav Patil<small>Data · Cloud · Platform</small></span>
+    <div class="c-links">
+      <a href="#c-about">About</a><a href="#c-projects">Projects</a><a href="#c-experience">Experience</a>
+      <a href="#c-certifications">Certifications</a><a href="#c-life">Life</a><a href="#c-contact">Contact</a>
+    </div>
+    <div class="accent-dots" role="group" aria-label="Accent colour">
+      <button type="button" data-accent="#818cf8|#38bdf8" style="background:#818cf8" aria-pressed="true" aria-label="Indigo accent"></button>
+      <button type="button" data-accent="#2dd4bf|#38bdf8" style="background:#2dd4bf" aria-pressed="false" aria-label="Teal accent"></button>
+      <button type="button" data-accent="#f5a623|#fb7185" style="background:#f5a623" aria-pressed="false" aria-label="Amber accent"></button>
+      <button type="button" data-accent="#a78bfa|#fb7185" style="background:#a78bfa" aria-pressed="false" aria-label="Violet accent"></button>
+    </div>
+    <button class="office-toggle" id="toOffice" type="button">🏢 3D office</button>
+  </nav>
+
+  <header class="c-hero">
+    <div class="wrap">
+      <span class="avail"><span class="dot" aria-hidden="true"></span> Available May / June 2027 · Dallas, TX · Open to relocation</span>
+      <h1>Pranav Patil<br><span class="grad">Data, Cloud &amp; Platform Engineer</span></h1>
+      <p class="type-line">I build as a <span class="rot" id="typewriter"></span><span class="caret" aria-hidden="true"></span></p>
+      <p class="lede">One engineer across the whole stack of data: <strong>analytics and dashboards</strong> people decide on,
+        <strong>pipelines</strong> moving 500K+ records a day, <strong>cloud systems</strong> on AWS &amp; Azure,
+        <strong>CI/CD and software</strong> that ships safely — grounded in <strong>telecom network data</strong> from Vodafone Idea.
+        MS Information Technology &amp; Management, UT Dallas ’27.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#c-projects">▶ See the projects</a>
+        <a class="btn ghost" href="https://github.com/pranav13-ai" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn ghost" href="https://linkedin.com/in/pranavpatil11" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <button class="btn ghost" id="palBtn" type="button">⌕ Search <span class="mono" style="font-size:11px;color:var(--faint)">⌘K</span></button>
+      </div>
+      <div class="hero-meta">
+        <span>✉ <a href="mailto:pranavrr.13@gmail.com" style="color:var(--muted)">pranavrr.13@gmail.com</a></span>
+        <span>🎓 UT Dallas · GPA 3.66</span>
+        <span>☁ AWS Solutions Architect – Associate</span>
+      </div>
+      <div class="metrics" aria-label="Key results">
+        <div class="metric"><div class="n">500<em>K+</em></div><div class="l">records processed daily by Capgemini pipelines I built &amp; maintained</div></div>
+        <div class="metric"><div class="n">85<em>%</em></div><div class="l">data-consistency improvement across 70K+ Vodafone subscriber records</div></div>
+        <div class="metric"><div class="n">22<em>%</em></div><div class="l">faster mean-time-to-resolution on network KPI pipeline failures</div></div>
+        <div class="metric"><div class="n">60<em>+</em></div><div class="l">UT Dallas students mentored as TA for Databases &amp; Cloud with AWS</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="c-sec" id="c-about">
+      <div class="sec-head"><span class="sec-num">01</span><h2>About</h2></div>
+      <p class="sec-sub">Telecom networks → enterprise data platforms → teaching cloud &amp; databases. Each step added a layer; none of them replaced the last.</p>
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>One engineer, six lenses</h3>
+          <p>Hiring for Data Analyst, Data Engineer, DevOps, Cloud, Software, or Networking &amp; Telecom? It’s the same career, read through your lens — with real evidence behind each claim, nothing inflated.</p>
+          <ul class="proof" id="lensProof"></ul>
+          <div class="filters" id="lensTabs" style="margin:18px 0 0" aria-label="Choose a role lens"></div>
+        </div>
+        <div class="about-card">
+          <h3>Skills, grouped the way teams hire</h3>
+          <div id="skillGroups"></div>
+          <p class="note">Honest edges: Go and Kubernetes are hands-on exposure, not production expertise yet.</p>
+        </div>
+      </div>
+      <p class="note">Six cloud &amp; BI certifications — see the dedicated <a href="#c-certifications">Certifications section</a> below.</p>
+    </section>
+
+    <section class="c-sec" id="c-projects">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Projects</h2></div>
+      <p class="sec-sub">One flagship project per title — Analyst, Data Engineer, DevOps, Cloud, SWE, Networking — plus two more. Several cards run a working mini-demo right in your browser. Filter by the role you’re hiring for.</p>
+      <div class="filters" id="filters" aria-label="Filter projects by role"></div>
+      <div class="grid" id="projectGrid"></div>
+      <p class="note" id="filterNote" aria-live="polite"></p>
+    </section>
+
+    <section class="c-sec" id="c-experience">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Experience</h2></div>
+      <p class="sec-sub">From live network data at Vodafone Idea to 500K-record-a-day pipelines at Capgemini to teaching at UT Dallas.</p>
+      <div class="timeline" id="timeline"></div>
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>University of Texas at Dallas</h3>
+          <p><b>M.S. Information Technology &amp; Management</b><br><span class="mono" style="font-size:12px;color:var(--faint)">Aug 2025 — May 2027 · GPA 3.66 / 4.00</span></p>
+          <p>Coursework: Database Foundations, Business Data Warehousing, Cloud Computing, Big Data, Data Visualization.</p>
+        </div>
+        <div class="about-card">
+          <h3>Savitribai Phule Pune University</h3>
+          <p><b>B.E. Electronics &amp; Telecommunication Engineering</b><br><span class="mono" style="font-size:12px;color:var(--faint)">Aug 2019 — May 2023 · GPA 3.23 / 4.00</span></p>
+          <p>The networking foundation: telecom systems, signals, operating systems, DSA, DBMS — then straight into Vodafone Idea’s network data.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="c-sec" id="c-certifications">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Certifications</h2></div>
+      <p class="sec-sub">Six certifications across AWS, Microsoft Azure, Google Cloud and Power BI — each one backed by projects and teaching, not just exam prep.</p>
+      <div class="cert-grid">
+        <div class="cert-big"><div class="medal" aria-hidden="true">☁️</div><div class="issuer">Amazon Web Services</div><h3>AWS Certified Solutions Architect</h3><p>Associate level — designing resilient, cost-aware architectures on AWS.</p></div>
+        <div class="cert-big"><div class="medal" aria-hidden="true">🔷</div><div class="issuer">Microsoft Azure</div><h3>Azure Developer</h3><p>AZ-204 — building and deploying applications on Azure.</p></div>
+        <div class="cert-big"><div class="medal" aria-hidden="true">🔷</div><div class="issuer">Microsoft Azure</div><h3>Azure Fundamentals</h3><p>AZ-900 — core Azure services, pricing and governance.</p></div>
+        <div class="cert-big"><div class="medal" aria-hidden="true">🤖</div><div class="issuer">Microsoft Azure</div><h3>Azure AI Fundamentals</h3><p>AI-900 — machine learning and AI workloads on Azure.</p></div>
+        <div class="cert-big"><div class="medal" aria-hidden="true">🌐</div><div class="issuer">Google Cloud</div><h3>Google Cloud Digital Leader</h3><p>Cloud strategy, data and AI capabilities across Google Cloud.</p></div>
+        <div class="cert-big"><div class="medal" aria-hidden="true">📈</div><div class="issuer">Microsoft Power BI</div><h3>Power BI Data Analyst</h3><p>PL-300 — modelling, visualising and sharing data with Power BI.</p></div>
+      </div>
+    </section>
+
+    <section class="c-sec" id="c-life">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Life</h2></div>
+      <p class="sec-sub">What fills the hours outside the job description — the honest version.</p>
+      <div class="life-grid" id="lifeGrid"></div>
+    </section>
+
+    <section class="c-sec" id="c-contact" style="padding-bottom:0">
+      <div class="contact">
+        <span class="avail"><span class="dot" aria-hidden="true"></span> Open to full-time roles &amp; internships · May / June 2027</span>
+        <h2 style="margin-top:16px">Let’s talk about your<br>hardest data problem.</h2>
+        <p>Data analyst, data engineer, DevOps, cloud, software, or network-data role — if it moves data from source to decision, I’ve probably built a piece of it. Dallas, TX, open to relocation anywhere in the US.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="mailto:pranavrr.13@gmail.com?subject=Opportunity%20for%20Pranav%20Patil">✉ pranavrr.13@gmail.com</a>
+          <button class="btn ghost copy-email" type="button">⧉ Copy email</button>
+          <a class="btn ghost" href="https://linkedin.com/in/pranavpatil11" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn ghost" href="https://github.com/pranav13-ai" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Pranav Rajendra Patil · Dallas, TX · UT Dallas MS ITM ’27</span>
+      <span><a href="#c-about">About</a> · <a href="#c-projects">Projects</a> · <a href="#c-experience">Experience</a> · <a href="#c-certifications">Certifications</a> · <a href="#c-life">Life</a> · <a href="#c-contact">Contact</a></span>
+    </footer>
+  </main>
+</div>
+
+<div id="palette" role="dialog" aria-modal="true" aria-label="Search this page">
+  <div class="pal-box">
+    <input id="palInput" type="text" placeholder="Jump to a project or section…" autocomplete="off" aria-label="Search">
+    <div class="pal-list" id="palList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(s){return s;}
+function tags(list,cls){return '<div class="tags">'+list.map(function(t,i){return '<span class="tag '+(cls||(i%3===1?"amber":i%3===2?"teal":""))+'">'+t+'</span>';}).join("")+'</div>';}
+
+/* ================= DATA ================= */
+var PROJECTS=[
+ {id:"ecommerce",roles:["data-analyst","data-engineer"],kind:"★ Data Analyst flagship · Analytics & BI",
+  title:"E-Commerce Sales Analytics",
+  desc:"End-to-end ETL/ELT over <b>500K+ transactions</b> (Python/Pandas → AWS S3 warehouse → PostgreSQL), <b>18 SQL analyses</b> with RFM + cohort analysis across 12 months of sales, and a <b>Power BI dashboard</b> that surfaced 3 high-revenue customer segments.",
+  arch:"500K transactions → Pandas ETL → S3 warehouse → PostgreSQL → Power BI",
+  tech:["Python · Pandas","SQL","PostgreSQL","Power BI","RFM / cohort"],
+  gh:"https://github.com/pranav13-ai/ecommerce-sales-analytics",demo:"bars"},
+ {id:"eventstream",roles:["data-engineer","devops","cloud"],kind:"★ Data Engineer flagship · Real-time ETL",
+  title:"Customer Service Event Stream Pipeline",
+  desc:"Real-time ETL over <b>500K+ simulated service events</b>: modular orchestration, quality validation at ingestion and transformation, <b>PII masking before storage in AWS S3</b>, unit tests per stage, monitoring alerts, and root-cause write-ups for failure scenarios.",
+  arch:"event stream → validate → mask PII → transform → AWS S3 → SQL KPIs · alerts",
+  tech:["Python","AWS S3","Real-time ETL","PII / privacy","Monitoring"],
+  gh:"https://github.com/pranav13-ai/customer-service-event-stream-pipeline",demo:"guardrails"},
+ {id:"devops",roles:["devops","cloud","swe"],kind:"★ DevOps flagship · CI/CD & IaC",
+  title:"AWS DevOps Deployment Pipeline",
+  desc:"A service shipped the production way: <b>GitHub Actions CI/CD</b> with test gates, <b>Docker</b> containerization, <b>Terraform</b> infrastructure as code for AWS, and monitoring — the same release discipline I built for Capgemini’s data pipelines.",
+  arch:"git push → GitHub Actions (test · build) → Docker image → Terraform → AWS · monitored",
+  tech:["GitHub Actions","Docker","Terraform","AWS","CI/CD"],
+  gh:"https://github.com/pranav13-ai/aws-devops-deployment-pipeline",demo:"pipeline"},
+ {id:"aiassistant",roles:["cloud","swe","data-engineer"],kind:"★ Cloud flagship · Serverless AI",
+  title:"AI Practice Test Assistant",
+  desc:"A serverless study assistant on AWS: <b>Streamlit → API Gateway → Lambda → DynamoDB cache → Bedrock (Claude)</b>, question dataset in S3. Repeat questions are served from cache — fast and nearly free.",
+  arch:"Streamlit → API Gateway → Lambda → DynamoDB cache ⇄ Bedrock Claude · S3",
+  tech:["AWS Lambda","API Gateway","DynamoDB","Bedrock","Caching"],
+  gh:"https://github.com/pranav13-ai/ai-practice-test-assistant",demo:"cache"},
+ {id:"taskapi",roles:["swe","devops","cloud"],kind:"★ SWE flagship · REST API",
+  title:"Task Management API",
+  desc:"A production-shaped REST API: <b>FastAPI</b> service, <b>PostgreSQL</b> storage, <b>Docker</b>-containerized, with validation, correct status codes and clean resource design.",
+  arch:"client → FastAPI (validation) → PostgreSQL · Docker image → anywhere",
+  tech:["FastAPI","PostgreSQL","Docker","REST design","Python"],
+  gh:"https://github.com/pranav13-ai/task-management-api",demo:"terminal"},
+ {id:"telecom",roles:["networking","data-engineer","data-analyst"],kind:"★ Networking flagship · Telecom data",
+  title:"Telecom Network KPI Monitoring",
+  desc:"Network operations analytics in the spirit of my Vodafone work: <b>4,032 synthetic KPI records</b> across cells and metrics, <b>SLA breach detection</b>, anomaly flagging, and dashboards an operations team can act on in real time.",
+  arch:"cell KPIs → ingestion → SLA + anomaly checks → alerts → ops dashboard",
+  tech:["Python","SQL","Network KPIs","Anomaly detection","SLA tracking"],
+  gh:"https://github.com/pranav13-ai/telecom-network-kpi-monitoring",demo:"kpi"},
+ {id:"graphrag",roles:["swe","data-engineer","cloud"],kind:"AI · Knowledge graph",
+  title:"Graph RAG Pipeline",
+  desc:"Retrieval-augmented generation over a <b>Neo4j knowledge graph</b> instead of flat text chunks — answers follow real relationships between entities, so multi-hop questions stay grounded and traceable.",
+  arch:"documents → entities/relations → Neo4j graph → traversal → LLM answer + citations",
+  tech:["Python","Neo4j","RAG","LLM","Graph modeling"],
+  gh:"https://github.com/pranav13-ai/graph-rag-neo4j",demo:"graph"},
+ {id:"identity",roles:["data-engineer","data-analyst","swe"],kind:"Data engineering · Identity resolution",
+  title:"Guest Identity Resolution",
+  desc:"The same guest appears in <b>POS transactions</b> and <b>loyalty records</b> with slightly different details. This system scores candidate matches and merges them into one trusted profile — the matching threshold is the whole game.",
+  arch:"POS + loyalty records → normalize → match scoring → threshold → golden record",
+  tech:["Python","SQL","Record linkage","Data quality"],
+  gh:"https://github.com/pranav13-ai/guest-identity-resolution",demo:"identity"}
+];
+var JOBS=[
+ {title:"Teaching Assistant — Database Foundations & Cloud Computing with AWS",org:"University of Texas at Dallas",where:"Dallas, TX",when:"Aug 2026 — Present",
+  points:["Support <b>60+ students</b> in data warehousing, ETL/ELT pipeline design and SQL.","Authored reference guides on data modeling & data quality — recurring lab questions down <b>40%</b>, average scores up <b>18%</b>."],
+  tech:["AWS","SQL","Mentoring"]},
+ {title:"Analyst",org:"Capgemini Technology Services",where:"Pune, India",when:"May 2024 — Jul 2025",
+  points:["Designed & maintained Python + SQL Server <b>ETL/ELT pipelines processing 500K+ records daily</b>, quality checks at each stage, lineage across <b>3 client environments</b>.","Built <b>CI/CD via GitHub Actions</b> for deployment & release validation; unit-tested stages; manual handling cut <b>30%</b>.","Enforced <b>data governance, privacy and security compliance</b> with analytics and ERP teams."],
+  tech:["Python","SQL Server","CI/CD","Governance"]},
+ {title:"Graduate Data Engineering Trainee",org:"Vodafone Idea Ltd.",where:"Pune, India",when:"Sep 2023 — Apr 2024",
+  points:["Built & monitored SQL pipelines with Python automation extracting <b>network KPIs across 10+ metrics</b> for 3 business teams making <b>real-time operational decisions</b>.","Troubleshot pipeline failures & data-quality anomalies — mean-time-to-resolution down <b>22%</b>."],
+  tech:["Network KPIs","Python automation","Operations"]},
+ {title:"Data Engineering Intern",org:"Vodafone Idea Ltd.",where:"Pune, India",when:"Dec 2022 — Mar 2023",
+  points:["Developed <b>5+ automated Python/SQL workflows</b>; corrected data quality across <b>70K+ subscriber records</b>, consistency up <b>85%</b>.","Flagged anomalies proactively, downstream errors down <b>20%</b>; unit testing, release validation, documentation."],
+  tech:["Python","SQL","Data quality"]}
+];
+var SKILLS=[
+ ["Data Analytics & BI",["SQL","Power BI (PL-300)","Tableau","Pandas","KPI design","Data visualization"]],
+ ["Data Engineering",["Python","ETL / ELT","Spark","Hadoop","Databricks","Data modeling","Warehousing","Lineage & quality"]],
+ ["Cloud Engineering",["AWS S3 · EMR","Lambda · API Gateway","DynamoDB · Bedrock","Azure","Google Cloud","Snowflake (familiar)"]],
+ ["DevOps & Platform",["GitHub Actions CI/CD","Docker","Terraform","Linux / UNIX","Unit testing","Monitoring","Agile / SDLC"]],
+ ["Software Engineering",["Python · FastAPI","Java · Spring Boot","JavaScript · React","PostgreSQL · SQL Server","Neo4j","REST design"]],
+ ["Networking & Telecom Data",["Network KPI pipelines","Subscriber data","Real-time operations","Incident troubleshooting","E&TC engineering"]]
+];
+var LIFE=[
+ {ic:"🎓",title:"Mentoring students",desc:"Teaching Assistant at UT Dallas for Database Foundations and Cloud Computing with AWS — 60+ students, reference guides, and the satisfaction of a concept finally clicking for someone.",tech:["UT Dallas","60+ students","Databases · AWS"]},
+ {ic:"🤖",title:"Building AI & data projects",desc:"Evenings go to building: a Graph RAG pipeline over Neo4j, a serverless Bedrock study assistant, identity resolution, telecom KPI monitoring. One flagship project per role I’m aiming at.",tech:["Graph RAG","Bedrock","Open source"]},
+ {ic:"☁️",title:"Cloud learning & certifications",desc:"Six certifications across AWS, Azure, Google Cloud and Power BI — and still going. I learn cloud by deploying to it, then teaching it.",tech:["AWS SAA","AZ-204","PL-300","6 certs"]}
+];
+var CERTS=[
+ ["Amazon Web Services",[["☁️","AWS Certified Solutions Architect","Associate"]]],
+ ["Microsoft Azure",[["🔷","Azure Developer","AZ-204"],["🔷","Azure Fundamentals","AZ-900"],["🤖","Azure AI Fundamentals","AI-900"]]],
+ ["Google Cloud",[["🌐","Google Cloud Digital Leader","Google Cloud"]]],
+ ["Microsoft Power BI",[["📈","Power BI Data Analyst","PL-300"]]]
+];
+var LENSES=[
+ ["data-analyst","📊 Analyst",["<b>Power BI PL-300</b>; dashboard surfacing 3 high-revenue segments from 500K+ transactions.","<b>18 SQL analyses</b>, RFM + cohort, over 12 months of sales.","Network KPI reporting for <b>3 Vodafone teams</b> deciding in real time."]],
+ ["data-engineer","⚙️ Data Eng",["<b>500K+ records/day</b> Python + SQL Server pipelines at Capgemini.","<b>Lineage & governance</b> across 3 client environments.","Real-time ETL with <b>PII masking</b>, alerts, documented failures."]],
+ ["devops","🚀 DevOps",["<b>CI/CD via GitHub Actions</b> at Capgemini — deployment & release validation.","Docker + <b>Terraform</b> flagship project; unit tests as gates.","Monitoring & incidents: Vodafone MTTR down <b>22%</b>."]],
+ ["cloud","☁️ Cloud",["<b>AWS Solutions Architect – Associate</b> + Azure & GCP certs.","Serverless: <b>API Gateway → Lambda → DynamoDB → Bedrock</b>.","<b>TA for Cloud Computing with AWS</b> at UT Dallas."]],
+ ["swe","💻 SWE",["<b>FastAPI + PostgreSQL + Docker</b> REST API — try it below.","Graph RAG over <b>Neo4j</b> with grounded LLM answers.","Python, <b>Java/Spring Boot</b>, JavaScript/React."]],
+ ["networking","📡 Networking",["<b>B.E. Electronics & Telecommunication</b> degree.","<b>Network KPIs, 10+ metrics</b>, extracted for real-time ops at Vodafone.","<b>70K+ subscriber records</b> cleaned; consistency up 85%."]]
+];
+
+/* plants in office scene */
+(function(){
+  var spots=[[150,452],[1050,452],[520,238],[680,238],[130,640],[1070,640],[330,656],[870,656]];
+  var html="";
+  spots.forEach(function(s){
+    html+='<g transform="translate('+s[0]+','+s[1]+')"><polygon points="-13,0 13,0 9,26 -9,26" fill="#d8d2c4"/>'+
+      '<circle cx="-13" cy="-20" r="16" fill="#7fbfa5"/><circle cx="13" cy="-24" r="18" fill="#8fd0b2"/>'+
+      '<circle cx="0" cy="-40" r="19" fill="#6fb598"/><circle cx="-4" cy="-24" r="13" fill="#9ad8bc"/></g>';
+  });
+  document.getElementById("plants").innerHTML=html;
+})();
+
+/* ================= OFFICE ================= */
+var ROOMS={
+  lobby:{num:"00",label:"Lobby",pos:[600,786],cam:"scale(1) translate(0,0)"},
+  about:{num:"01",label:"About",pos:[492,368],cam:"scale(1.26) translate(9%,2%)"},
+  projects:{num:"02",label:"Projects",pos:[708,356],cam:"scale(1.26) translate(-9%,3%)"},
+  experience:{num:"03",label:"Experience",pos:[492,152],cam:"scale(1.3) translate(9%,11%)"},
+  certifications:{num:"04",label:"Certifications",pos:[708,152],cam:"scale(1.3) translate(-9%,11%)"},
+  life:{num:"05",label:"Life",pos:[492,562],cam:"scale(1.26) translate(9%,-7%)"},
+  contact:{num:"06",label:"Contact",pos:[708,562],cam:"scale(1.26) translate(-9%,-7%)"}
+};
+var TOUR=["about","projects","experience","certifications","life","contact"];
+var current="lobby", tourIdx=-1;
+var panel=document.getElementById("panel"), panelBody=document.getElementById("panelBody"),
+    panelKicker=document.getElementById("panelKicker"), walker=document.getElementById("walker"),
+    scene=document.getElementById("scene"), hint=document.getElementById("officeHint");
+
+function panelHTML(room){
+  if(room==="about"){
+    return "<h2>Data, cloud & platform — one engineer, end to end.</h2>"+
+    "<p>I’m <b>Pranav Patil</b>, MS Information Technology & Management at <b>UT Dallas (May 2027, GPA 3.66)</b>, based in <b>Dallas, TX</b> and open to relocation. Pipelines at Capgemini, live network data at Vodafone Idea, and teaching Databases & Cloud with AWS — the same career reads credibly for <b>Data Analyst, Data Engineer, DevOps, Cloud, SWE and Networking</b> roles.</p>"+
+    '<div class="stat-row">'+
+      '<div class="stat"><div class="n">500K+</div><div class="l">records / day in production pipelines</div></div>'+
+      '<div class="stat"><div class="n">85%</div><div class="l">consistency gain, 70K+ subscriber records</div></div>'+
+      '<div class="stat"><div class="n">60+</div><div class="l">students mentored at UT Dallas</div></div>'+
+      '<div class="stat"><div class="n">6</div><div class="l">cloud & BI certifications</div></div></div>'+
+    SKILLS.map(function(g){return '<div class="skill-group"><h4>'+g[0]+'</h4>'+tags(g[1])+'</div>';}).join("");
+  }
+  if(room==="projects"){
+    return "<h2>One flagship project per title.</h2><p>Analyst, Data Engineer, DevOps, Cloud, SWE, Networking — each with a repo you can open. Switch to <b>Classic view</b> to play with the live demos.</p>"+
+    PROJECTS.map(function(p){
+      return '<div class="mini-card"><div class="kind">'+p.kind+'</div><h3>'+p.title+'</h3><p>'+p.desc+'</p>'+tags(p.tech)+
+      '<p style="margin-top:11px"><a class="gh" href="'+p.gh+'" target="_blank" rel="noopener">GitHub ↗</a></p></div>';
+    }).join("");
+  }
+  if(room==="experience"){
+    return "<h2>Telecom networks → data platforms → teaching.</h2>"+
+    JOBS.map(function(j){
+      return '<div class="mini-job"><span class="when">'+j.when+'</span><h3>'+j.title+'</h3><span class="org">'+j.org+'</span> <span style="color:var(--faint);font-size:12.5px">· '+j.where+'</span>'+
+      j.points.map(function(pt){return "<p>"+pt+"</p>";}).join("")+'</div>';
+    }).join("")+
+    '<div class="mini-card"><div class="kind">Education</div><h3>UT Dallas — M.S. Information Technology & Management</h3><p>Aug 2025 — May 2027 · GPA 3.66. B.E. Electronics & Telecommunication, Savitribai Phule Pune University (2019–2023) — the networking foundation under everything here.</p></div>';
+  }
+  if(room==="certifications"){
+    return "<h2>Six certifications, four clouds & BI.</h2><p>Credentials across <b>AWS, Microsoft Azure, Google Cloud and Power BI</b> — each backed by shipped projects and, at UT Dallas, teaching cloud to 60+ students.</p>"+
+    CERTS.map(function(g){
+      return '<div class="cert-group">'+g[0]+'</div>'+g[1].map(function(c){
+        return '<div class="cert-row"><div class="medal" aria-hidden="true">'+c[0]+'</div><div><b>'+c[1]+'</b><span>'+c[2]+'</span></div></div>';
+      }).join("");
+    }).join("");
+  }
+  if(room==="life"){
+    return "<h2>Outside the job description.</h2>"+
+    LIFE.map(function(l){
+      return '<div class="mini-card"><div class="life-ic" aria-hidden="true">'+l.ic+'</div><h3>'+l.title+'</h3><p>'+l.desc+'</p>'+tags(l.tech)+'</div>';
+    }).join("");
+  }
+  if(room==="contact"){
+    return "<h2>Let’s talk about your hardest data problem.</h2>"+
+    "<p>Open to full-time roles and internships from <b>May / June 2027</b> — Data Analyst, Data Engineer, DevOps, Cloud, Software, or network-data. Dallas, TX, open to relocation anywhere in the US.</p>"+
+    '<div class="contact-links">'+
+    '<a href="mailto:pranavrr.13@gmail.com?subject=Opportunity%20for%20Pranav%20Patil">✉ pranavrr.13@gmail.com <span>email →</span></a>'+
+    '<button type="button" class="copy-email">⧉ Copy email <span>one click</span></button>'+
+    '<a href="https://linkedin.com/in/pranavpatil11" target="_blank" rel="noopener">in LinkedIn <span>pranavpatil11 →</span></a>'+
+    '<a href="https://github.com/pranav13-ai" target="_blank" rel="noopener">⌥ GitHub <span>pranav13-ai →</span></a></div>';
+  }
+  return "";
+}
+function goRoom(room, opts){
+  opts=opts||{};
+  if(!ROOMS[room]) room="lobby";
+  current=room;
+  var r=ROOMS[room];
+  walker.style.transform="translate("+r.pos[0]+"px,"+r.pos[1]+"px)";
+  walker.classList.add("walking");
+  clearTimeout(walker._t);
+  walker._t=setTimeout(function(){walker.classList.remove("walking");}, reduced?50:1300);
+  scene.style.transform = window.innerWidth>760 ? r.cam : "scale(1,1.5)";
+  document.querySelectorAll("#officeNav button[data-go]").forEach(function(b){
+    b.setAttribute("aria-current", b.dataset.go===room ? "true":"false");
+  });
+  document.querySelectorAll(".room").forEach(function(el){
+    el.classList.toggle("active", el.dataset.room===room);
+  });
+  clearTimeout(goRoom._pt);
+  if(room==="lobby"){
+    panel.classList.remove("open");
+    hint.textContent = tourIdx>=0 ? TOUR_HINT : "Click a cabin — or take the guided tour";
+  }else{
+    var openPanel=function(){
+      if(current!==room) return;
+      panelKicker.textContent="Cabin "+r.num+" · "+r.label;
+      panelBody.innerHTML=panelHTML(room);
+      panelBody.scrollTop=0;
+      panel.classList.add("open");
+      bindCopy(panelBody);
+    };
+    if(opts.delayPanel && !reduced){ panel.classList.remove("open"); goRoom._pt=setTimeout(openPanel,1250); }
+    else openPanel();
+    hint.textContent = tourIdx>=0 ? TOUR_HINT : "You’re in the "+r.label+" cabin";
+  }
+  if(!opts.skipHash){
+    var h = room==="lobby" ? "#lobby" : "#"+room;
+    if(location.hash!==h) history.replaceState(null,"",h);
+  }
+  updateTourBar();
+}
+var TOUR_HINT="Guided tour · press any key or click to explore on your own";
+var DWELL=14000, tourTimer=null;
+function clearTourTimer(){ if(tourTimer){clearTimeout(tourTimer);tourTimer=null;} }
+function updateTourBar(){
+  var bar=document.getElementById("tourBar");
+  if(tourIdx<0){ bar.classList.remove("on"); return; }
+  bar.classList.add("on");
+  document.getElementById("tourCount").textContent="Guided tour · "+(tourIdx+1)+" of "+TOUR.length;
+  document.getElementById("tourNext").textContent = tourIdx===TOUR.length-1 ? "Finish" : "Next";
+}
+function scheduleAdvance(){
+  clearTourTimer();
+  var fill=document.getElementById("tourFill");
+  fill.style.transition="none"; fill.style.width="0%";
+  void fill.offsetWidth;
+  fill.style.transition="width "+DWELL+"ms linear"; fill.style.width="100%";
+  tourTimer=setTimeout(advanceTour, DWELL);
+}
+function tourStep(idx){
+  tourIdx=idx;
+  goRoom(TOUR[idx],{delayPanel:true});
+  clearTourTimer();
+  var fill=document.getElementById("tourFill");
+  fill.style.transition="none"; fill.style.width="0%";
+  tourTimer=setTimeout(function(){ if(tourIdx===idx) scheduleAdvance(); }, reduced?60:1300);
+}
+function advanceTour(){
+  if(tourIdx<0) return;
+  if(tourIdx>=TOUR.length-1){ stopTour(); hint.textContent="Tour finished — click any cabin to revisit it"; return; }
+  tourStep(tourIdx+1);
+}
+function startTour(){ tourStep(0); }
+function stopTour(){
+  var was=tourIdx>=0;
+  tourIdx=-1; clearTourTimer(); updateTourBar();
+  if(was && current!=="lobby") hint.textContent="You’re exploring on your own — click a cabin, or press Tour to restart";
+}
+document.getElementById("tourBtn").addEventListener("click", startTour);
+document.getElementById("tourNext").addEventListener("click", advanceTour);
+document.getElementById("tourStop").addEventListener("click", stopTour);
+/* any click / key during the tour hands control to the visitor
+   (the tour's own Next / Stop / Tour controls are exempt) */
+document.addEventListener("pointerdown", function(e){
+  if(tourIdx<0) return;
+  if(e.target.closest && e.target.closest("#tourNext,#tourStop,#tourBtn")) return;
+  stopTour();
+}, true);
+document.addEventListener("keydown", function(e){
+  if(tourIdx<0) return;
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  stopTour();
+}, true);
+document.querySelectorAll("#officeNav button[data-go]").forEach(function(b){
+  b.addEventListener("click", function(){ stopTour(); goRoom(b.dataset.go); });
+});
+document.querySelectorAll(".room").forEach(function(el){
+  el.addEventListener("click", function(){ stopTour(); goRoom(el.dataset.room); });
+  el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();stopTour();goRoom(el.dataset.room);} });
+});
+document.getElementById("panelClose").addEventListener("click", function(){ stopTour(); goRoom("lobby"); });
+
+/* ================= VIEW SWITCH ================= */
+function setView(classic, hash){
+  document.body.classList.toggle("classic", classic);
+  if(hash) history.replaceState(null,"",hash);
+  if(classic) window.scrollTo(0,0);
+  else goRoom(current==="lobby"?"lobby":current,{skipHash:true});
+}
+document.getElementById("toClassic").addEventListener("click", function(){ setView(true,"#classic"); });
+document.getElementById("toOffice").addEventListener("click", function(){ setView(false,"#"+current); });
+function routeFromHash(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="classic"||h.indexOf("c-")===0){ document.body.classList.add("classic"); return; }
+  document.body.classList.remove("classic");
+  if(ROOMS[h]) goRoom(h,{skipHash:true});
+  else goRoom("lobby",{skipHash:true});
+}
+window.addEventListener("hashchange", routeFromHash);
+
+/* copy email (delegated binder) */
+function bindCopy(root){
+  root.querySelectorAll(".copy-email").forEach(function(btn){
+    if(btn._bound) return; btn._bound=true;
+    btn.addEventListener("click", function(){
+      var done=function(){ var o=btn.innerHTML; btn.innerHTML="✓ Email copied"; setTimeout(function(){btn.innerHTML=o;},2000); };
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText("pranavrr.13@gmail.com").then(done).catch(done);
+      else done();
+    });
+  });
+}
+bindCopy(document);
+
+/* ================= CLASSIC: typewriter ================= */
+(function(){
+  var roles=["Data Analyst","Data Engineer","DevOps Engineer","Cloud Engineer","Software Engineer","Networking & Telecom"];
+  var el=document.getElementById("typewriter");
+  if(reduced){ el.textContent=roles[1]; return; }
+  var ri=0, ci=0, del=false;
+  (function tick(){
+    var word=roles[ri];
+    ci += del?-1:1;
+    el.textContent=word.slice(0,ci);
+    var wait=del?38:72;
+    if(!del&&ci===word.length){ wait=1500; del=true; }
+    else if(del&&ci===0){ del=false; ri=(ri+1)%roles.length; wait=320; }
+    setTimeout(tick,wait);
+  })();
+})();
+
+/* accent switcher */
+document.querySelectorAll(".accent-dots button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var parts=b.dataset.accent.split("|");
+    var cv=document.getElementById("classicView");
+    cv.style.setProperty("--c-accent",parts[0]);
+    cv.style.setProperty("--c-accent2",parts[1]);
+    document.querySelectorAll(".accent-dots button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+  });
+});
+
+/* role lens */
+(function(){
+  var tabs=document.getElementById("lensTabs"), proof=document.getElementById("lensProof");
+  LENSES.forEach(function(l,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="filter"; b.textContent=l[1];
+    b.setAttribute("aria-pressed", i===1?"true":"false");
+    b.addEventListener("click", function(){
+      tabs.querySelectorAll(".filter").forEach(function(x){x.setAttribute("aria-pressed","false");});
+      b.setAttribute("aria-pressed","true");
+      proof.innerHTML=l[2].map(function(p){return "<li><span>"+p+"</span></li>";}).join("");
+    });
+    tabs.appendChild(b);
+    if(i===1) proof.innerHTML=l[2].map(function(p){return "<li><span>"+p+"</span></li>";}).join("");
+  });
+})();
+
+/* skills + timeline + life */
+document.getElementById("skillGroups").innerHTML=SKILLS.map(function(g){
+  return '<div class="skill-group"><h4>'+g[0]+'</h4>'+tags(g[1])+'</div>';
+}).join("");
+document.getElementById("timeline").innerHTML=JOBS.map(function(j){
+  return '<div class="job"><div class="job-head"><h3>'+j.title+'</h3><span class="when">'+j.when+'</span></div>'+
+  '<div class="where"><span class="org">'+j.org+'</span> · '+j.where+'</div><ul>'+
+  j.points.map(function(p){return "<li>"+p+"</li>";}).join("")+"</ul>"+tags(j.tech)+"</div>";
+}).join("");
+document.getElementById("lifeGrid").innerHTML=LIFE.map(function(l){
+  return '<div class="life-card"><div class="ic" aria-hidden="true">'+l.ic+'</div><h3>'+l.title+'</h3><p>'+l.desc+'</p>'+tags(l.tech)+'</div>';
+}).join("");
+
+/* ================= CLASSIC: project cards + demos ================= */
+function demoHTML(p){
+  if(p.demo==="bars") return '<div class="demo"><div class="demo-label"><span>What the dashboard showed</span><span class="sim">illustrative shape</span></div><div class="bars">'+
+    [["Repeat buyers",86,"top segment"],["High-basket",64,"2nd"],["Seasonal",47,"3rd"],["One-time",29,"long tail"]].map(function(r){
+      return '<div class="bar-row"><span>'+r[0]+'</span><div class="bar-track"><div class="bar-fill" style="width:'+r[1]+'%"></div></div><output>'+r[2]+'</output></div>';
+    }).join("")+"</div></div>";
+  if(p.demo==="guardrails") return '<div class="demo"><div class="demo-label"><span>Pipeline guardrails</span></div><ul class="proof">'+
+    "<li><span><b>Quality gates</b> at every stage — bad records quarantined, not silently loaded</span></li>"+
+    "<li><span><b>PII masked pre-storage</b> — privacy enforced by design</span></li>"+
+    "<li><span><b>Unit tests + anomaly alerts</b> — failures surface in minutes, with a documented root cause</span></li></ul></div>";
+  if(p.demo==="pipeline") return '<div class="demo"><div class="demo-label"><span>▶ Try it — run the pipeline</span><span class="sim">simulated in-browser</span></div>'+
+    '<div class="cache-steps" id="pipeSteps">'+["git push","test","build image","terraform plan","deploy AWS","health check"].map(function(s,i){
+      return (i?'<span class="carrow">→</span>':'')+'<span class="cstep" data-pstep>'+s+'</span>';
+    }).join("")+'</div><div class="cache-log" id="pipeLog">Every merge runs the same gauntlet. Press run and watch the gates pass in order.</div>'+
+    '<button class="btn primary" id="pipeRun" type="button" style="margin-top:6px;padding:10px 18px">▶ Run pipeline</button></div>';
+  if(p.demo==="kpi") return '<div class="demo"><div class="demo-label"><span>▶ Try it — scan for SLA breaches</span><span class="sim">simulated in-browser</span></div>'+
+    '<div class="bars" id="kpiBars"></div><div class="cache-log" id="kpiLog">Cell availability vs the 99.5% SLA line. Run a scan to flag breaches.</div>'+
+    '<button class="btn primary" id="kpiRun" type="button" style="margin-top:6px;padding:10px 18px">📡 Scan cells</button></div>';
+  if(p.demo==="cache") return '<div class="demo"><div class="demo-label"><span>▶ Try it — ask twice, watch the cache</span><span class="sim">simulated in-browser</span></div>'+
+    '<div class="cache-row"><select id="cacheQ" aria-label="Choose a practice question">'+
+    "<option>What does an S3 lifecycle policy do?</option><option>When should I use DynamoDB over RDS?</option><option>How does a VPC route table work?</option></select>"+
+    '<button class="btn primary" id="cacheAsk" type="button" style="padding:10px 18px">Ask →</button></div>'+
+    '<div class="cache-steps" id="cacheSteps">'+[["ui","Streamlit"],["gw","API Gateway"],["lambda","Lambda"],["cache","DynamoDB cache"],["bedrock","Bedrock Claude"]].map(function(s,i){
+      return (i?'<span class="carrow">→</span>':'')+'<span class="cstep" data-step="'+s[0]+'">'+s[1]+'</span>';
+    }).join("")+'</div><div class="cache-log" id="cacheLog">First ask = cache miss, the model answers and the result is stored. Ask the <b>same question again</b> and watch Bedrock get skipped.</div></div>';
+  if(p.demo==="terminal") return '<div class="demo"><div class="demo-label"><span>▶ Try it — call the endpoints</span><span class="sim">simulated in-browser</span></div>'+
+    '<div class="term"><div class="term-bar"><i style="background:#fb7185"></i><i style="background:#f5a623"></i><i style="background:#4ade80"></i><span>api.pranav.dev — task service</span></div>'+
+    '<div class="term-out" id="termOut"><span class="dim"># Pick an endpoint. State persists between calls.</span></div></div>'+
+    '<div class="term-btns"><button type="button" data-call="list"><b>GET</b> /tasks</button>'+
+    '<button type="button" data-call="create"><b class="post">POST</b> /tasks</button>'+
+    '<button type="button" data-call="complete"><b class="post">PATCH</b> /tasks/:id/complete</button>'+
+    '<button type="button" data-call="delete"><b class="del">DELETE</b> /tasks/:id</button>'+
+    '<button type="button" data-call="health"><b>GET</b> /health</button></div></div>';
+  if(p.demo==="graph") return '<div class="demo"><div class="demo-label"><span>▶ Try it — click a node</span><span class="sim">simulated in-browser</span></div>'+
+    '<div class="graph-wrap"><svg viewBox="0 0 240 190" role="img" aria-label="Knowledge graph demo">'+
+    '<line class="gedge" data-e="q-doc" x1="120" y1="95" x2="45" y2="40"/><line class="gedge" data-e="q-ent" x1="120" y1="95" x2="195" y2="40"/>'+
+    '<line class="gedge" data-e="q-rel" x1="120" y1="95" x2="45" y2="152"/><line class="gedge" data-e="q-ans" x1="120" y1="95" x2="195" y2="152"/>'+
+    '<line class="gedge" data-e="ent-rel" x1="195" y1="40" x2="45" y2="152"/>'+
+    [["doc",45,40,"Documents","source"],["ent",195,40,"Entities","extracted"],["q",120,95,"Question","you ask"],["rel",45,152,"Relations","edges"],["ans",195,152,"Answer","+ citations"]].map(function(n){
+      return '<g class="gnode" data-node="'+n[0]+'" tabindex="0" role="button" aria-label="'+n[3]+' node"><circle cx="'+n[1]+'" cy="'+n[2]+'" r="'+(n[0]==="q"?27:24)+'"/><text x="'+n[1]+'" y="'+(n[2]-2)+'">'+n[3]+'</text><text x="'+n[1]+'" y="'+(n[2]+10)+'">'+n[4]+'</text></g>';
+    }).join("")+'</svg><div class="graph-info" id="graphInfo"><b>Start at the Question</b>Click any node to see what that stage does.</div></div></div>';
+  if(p.demo==="identity") return '<div class="demo"><div class="demo-label"><span>▶ Try it — tune the match threshold</span><span class="sim">simulated in-browser</span></div>'+
+    '<div class="id-records"><div class="rec" id="recA"><div class="src">POS transaction</div><div><b>P. Patil</b><br>pranav.13@gmail.com<br>Card ••4417 · Dallas</div></div>'+
+    '<div class="id-arrow" aria-hidden="true">⇄</div>'+
+    '<div class="rec" id="recB"><div class="src">Loyalty account</div><div><b>Pranav Patil</b><br>pranavrr.13@gmail.com<br>Member #88213 · Dallas</div></div></div>'+
+    '<div class="slider-row"><label for="threshold">Match threshold</label><input type="range" id="threshold" min="50" max="99" value="80"><output id="thresholdOut">80%</output></div>'+
+    '<div class="verdict" id="verdict" aria-live="polite"></div></div>';
+  return "";
+}
+var grid=document.getElementById("projectGrid");
+grid.innerHTML=PROJECTS.map(function(p){
+  return '<article class="card" data-roles="'+p.roles.join(" ")+'" id="proj-'+p.id+'">'+
+  '<div class="card-top"><div><div class="kind">'+p.kind+'</div><h3>'+p.title+'</h3></div>'+
+  '<a class="gh-btn" href="'+p.gh+'" target="_blank" rel="noopener">GitHub ↗</a></div>'+
+  "<p>"+p.desc+'</p><div class="arch">'+p.arch+"</div>"+tags(p.tech)+demoHTML(p)+"</article>";
+}).join("");
+
+/* filters */
+(function(){
+  var FILTERS=[["all","All projects"],["data-analyst","📊 Analyst"],["data-engineer","⚙️ Data Eng"],["devops","🚀 DevOps"],["cloud","☁️ Cloud"],["swe","💻 SWE"],["networking","📡 Networking"]];
+  var el=document.getElementById("filters"), note=document.getElementById("filterNote");
+  var cards=Array.prototype.slice.call(grid.querySelectorAll(".card"));
+  FILTERS.forEach(function(f,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="filter"; b.textContent=f[1];
+    b.setAttribute("aria-pressed", i===0?"true":"false");
+    b.addEventListener("click", function(){
+      el.querySelectorAll(".filter").forEach(function(x){x.setAttribute("aria-pressed","false");});
+      b.setAttribute("aria-pressed","true");
+      var shown=0;
+      cards.forEach(function(c){
+        var show=f[0]==="all"||c.dataset.roles.split(" ").indexOf(f[0])>-1;
+        c.style.display=show?"":"none"; if(show)shown++;
+      });
+      note.textContent=f[0]==="all"?"":"Showing "+shown+" project"+(shown===1?"":"s")+" most relevant to "+f[1].replace(/^\S+\s/,"")+" roles.";
+    });
+    el.appendChild(b);
+  });
+})();
+
+/* demos wiring */
+(function(){ /* graph */
+  var G={q:{t:"Question",d:"You ask in plain language. The system embeds the question and finds matching entities in the graph — not just similar-looking text.",e:["q-doc","q-ent","q-rel","q-ans"]},
+   doc:{t:"Documents",d:"Source material is mined for entities and relationships, so every fact traces back to a citable document.",e:["q-doc"]},
+   ent:{t:"Entities",d:"People, products, systems — extracted and deduplicated into graph nodes.",e:["q-ent","ent-rel"]},
+   rel:{t:"Relationships",d:"Edges carry the meaning flat vector search loses. Traversal answers multi-hop questions in one walk.",e:["q-rel","ent-rel"]},
+   ans:{t:"Answer + citations",d:"The LLM answers from the traversed subgraph only — grounded, with citations.",e:["q-ans"]}};
+  var info=document.getElementById("graphInfo"); if(!info)return;
+  function pick(id){
+    document.querySelectorAll(".gnode").forEach(function(n){n.classList.toggle("active",n.dataset.node===id);});
+    document.querySelectorAll(".gedge").forEach(function(e){e.classList.toggle("hot",G[id].e.indexOf(e.dataset.e)>-1);});
+    info.innerHTML="<b>"+G[id].t+"</b>"+G[id].d;
+  }
+  document.querySelectorAll(".gnode").forEach(function(n){
+    n.addEventListener("click",function(){pick(n.dataset.node);});
+    n.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(n.dataset.node);}});
+  });
+  pick("q");
+})();
+(function(){ /* identity */
+  var slider=document.getElementById("threshold"); if(!slider)return;
+  var out=document.getElementById("thresholdOut"), verdict=document.getElementById("verdict"),
+      recA=document.getElementById("recA"), recB=document.getElementById("recB"), SCORE=87;
+  function update(){
+    var t=+slider.value; out.textContent=t+"%";
+    var merged=SCORE>=t;
+    recA.classList.toggle("merged",merged); recB.classList.toggle("merged",merged);
+    if(merged&&t>=70){verdict.className="verdict good";verdict.innerHTML="<b>✓ Merged into one golden record.</b> Pair similarity is <b>87%</b>. Threshold "+t+"% catches this true match while rejecting lookalikes.";}
+    else if(merged){verdict.className="verdict bad";verdict.innerHTML="<b>⚠ Merged — but "+t+"% is dangerously loose.</b> Different guests with similar names start collapsing into each other.";}
+    else{verdict.className="verdict bad";verdict.innerHTML="<b>✗ Kept separate — a missed match.</b> Similarity is <b>87%</b>, below your "+t+"% bar. The same guest now exists twice.";}
+  }
+  slider.addEventListener("input",update); update();
+})();
+(function(){ /* terminal */
+  var termOut=document.getElementById("termOut"); if(!termOut)return;
+  var tasks=[{id:1,title:"Ship portfolio v2",done:false},{id:2,title:"Review pipeline lineage",done:true}];
+  var nextId=3, pool=["Add cache metrics","Write API tests","Tune match threshold","Document root cause"];
+  function print(h){termOut.innerHTML+="\n"+h;termOut.scrollTop=termOut.scrollHeight;}
+  function tj(t){return '  {"id": '+t.id+', "title": "'+t.title+'", "done": '+t.done+'}';}
+  var CALLS={
+    list:function(){print('<span class="req">GET /tasks</span>  <span class="ok">200 OK</span> · '+(18+Math.floor(Math.random()*20))+'ms');print(tasks.length?"[\n"+tasks.map(tj).join(",\n")+"\n]":'[]  <span class="dim">(empty — POST one)</span>');},
+    create:function(){var t={id:nextId++,title:pool[(nextId-4)%pool.length]||"New task",done:false};tasks.push(t);print('<span class="req">POST /tasks</span>  {"title": "'+t.title+'"}');print('<span class="ok">201 Created</span> · Location: /tasks/'+t.id+"\n"+tj(t));},
+    complete:function(){var t=tasks.filter(function(x){return !x.done;})[0];if(!t){print('<span class="req">PATCH /tasks/:id/complete</span>\n<span class="dim">→ nothing open. POST a task first.</span>');return;}t.done=true;print('<span class="req">PATCH /tasks/'+t.id+'/complete</span>  <span class="ok">200 OK</span>\n'+tj(t));},
+    delete:function(){var t=tasks.pop();if(!t){print('<span class="req">DELETE /tasks/:id</span>\n<span class="dim">→ list is already empty.</span>');return;}print('<span class="req">DELETE /tasks/'+t.id+'</span>  <span class="ok">204 No Content</span>  <span class="dim">("'+t.title+'" removed)</span>');},
+    health:function(){print('<span class="req">GET /health</span>  <span class="ok">200 OK</span>\n  {"status": "healthy", "db": "postgres ✓", "uptime": "99.98%"}');}
+  };
+  document.querySelectorAll("[data-call]").forEach(function(b){b.addEventListener("click",function(){CALLS[b.dataset.call]();});});
+})();
+(function(){ /* cache */
+  var ask=document.getElementById("cacheAsk"); if(!ask)return;
+  var cache={}, log=document.getElementById("cacheLog"), steps={};
+  document.querySelectorAll("#cacheSteps .cstep").forEach(function(s){steps[s.dataset.step]=s;});
+  ask.addEventListener("click",function(){
+    var q=document.getElementById("cacheQ").value, hit=Object.prototype.hasOwnProperty.call(cache,q);
+    Object.keys(steps).forEach(function(k){steps[k].className="cstep";});
+    var seq=hit?["ui","gw","lambda","cache"]:["ui","gw","lambda","cache","bedrock"];
+    var delay=reduced?0:260;
+    seq.forEach(function(k,i){setTimeout(function(){steps[k].classList.add("on");},i*delay);});
+    if(hit){setTimeout(function(){steps.bedrock.classList.add("skip");},seq.length*delay);
+      log.innerHTML="<b>⚡ Cache hit in DynamoDB.</b> “"+q+"” was answered before — Bedrock was never called. ~40ms instead of seconds, effectively free.";}
+    else{cache[q]=true;log.innerHTML="<b>Cache miss → Bedrock Claude answered</b> “"+q+"” and Lambda stored it in DynamoDB. Ask again to see the shortcut.";}
+  });
+})();
+(function(){ /* devops pipeline */
+  var run=document.getElementById("pipeRun"); if(!run)return;
+  var steps=Array.prototype.slice.call(document.querySelectorAll("[data-pstep]")), log=document.getElementById("pipeLog");
+  run.addEventListener("click",function(){
+    steps.forEach(function(s){s.className="cstep";});
+    var delay=reduced?0:420;
+    steps.forEach(function(s,i){setTimeout(function(){s.classList.add("on");},i*delay);});
+    setTimeout(function(){log.innerHTML="<b>✓ Deployed.</b> Tests passed, image built, Terraform applied, health check green — no manual steps, fully repeatable.";},steps.length*delay);
+    log.textContent="Running… each gate must pass before the next starts.";
+  });
+})();
+(function(){ /* telecom KPI */
+  var bars=document.getElementById("kpiBars"); if(!bars)return;
+  var cells=[["Cell DAL-014",99.8],["Cell DAL-027",99.6],["Cell PUN-003",98.9],["Cell PUN-011",99.7],["Cell DAL-041",97.8]];
+  function render(flag){
+    bars.innerHTML=cells.map(function(c){
+      var breach=c[1]<99.5;
+      return '<div class="bar-row"><span>'+c[0]+'</span><div class="bar-track"><div class="bar-fill" style="width:'+((c[1]-96)/4*100)+'%;'+(flag&&breach?"background:linear-gradient(90deg,#e11d48,#fb7185)":"")+'"></div></div><output>'+c[1]+"%</output></div>";
+    }).join("");
+  }
+  render(false);
+  document.getElementById("kpiRun").addEventListener("click",function(){
+    render(true);
+    document.getElementById("kpiLog").innerHTML="<b>⚠ 2 SLA breaches flagged</b> (PUN-003 at 98.9%, DAL-041 at 97.8% vs 99.5% SLA) — alerts routed to operations with the offending metrics attached.";
+  });
+})();
+
+/* command palette */
+(function(){
+  var ITEMS=[["About","section","#c-about"],["Projects","section","#c-projects"],["Experience","section","#c-experience"],["Certifications","section","#c-certifications"],["Life","section","#c-life"],["Contact","section","#c-contact"]]
+    .concat(PROJECTS.map(function(p){return [p.title,"project","#proj-"+p.id];}));
+  var palette=document.getElementById("palette"), input=document.getElementById("palInput"), list=document.getElementById("palList");
+  function render(q){
+    var m=ITEMS.filter(function(it){return it[0].toLowerCase().indexOf(q.toLowerCase())>-1;});
+    list.innerHTML=m.length?"":'<div class="pal-empty">No matches — try “cloud”, “api”, or “experience”.</div>';
+    m.forEach(function(it){
+      var b=document.createElement("button"); b.type="button"; b.className="pal-item";
+      b.innerHTML=it[0]+"<span>"+it[1]+"</span>";
+      b.addEventListener("click",function(){
+        close();
+        if(!document.body.classList.contains("classic")) setView(true,"#classic");
+        var t=document.querySelector(it[2]);
+        if(t) setTimeout(function(){t.scrollIntoView({behavior:reduced?"auto":"smooth"});},60);
+      });
+      list.appendChild(b);
+    });
+  }
+  function open(){palette.classList.add("open");input.value="";render("");setTimeout(function(){input.focus();},30);}
+  function close(){palette.classList.remove("open");}
+  document.getElementById("palBtn").addEventListener("click",open);
+  input.addEventListener("input",function(){render(input.value);});
+  palette.addEventListener("click",function(e){if(e.target===palette)close();});
+  document.addEventListener("keydown",function(e){
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();palette.classList.contains("open")?close():open();}
+    if(e.key==="Escape")close();
+  });
+})();
+
+/* init from hash */
+routeFromHash();
+(function(){
+  var h=(location.hash||"").replace("#","");
+  if(reduced) { if(!h||h==="lobby") hint.textContent="Click a cabin — or take the guided tour"; return; }
+  if(document.body.classList.contains("classic")) return;
+  if(h && h!=="lobby") return; /* deep link to a room: stay manual */
+  setTimeout(function(){
+    if(!document.body.classList.contains("classic") && tourIdx<0 && current==="lobby") startTour();
+  }, 1100);
+})();
+})();
+</script>
+</body>
+</html>
